@@ -160,6 +160,8 @@ Each quote reports what you get, the fees, the effective price you actually pay 
 
 A sell quote also checks the amount against the curve's safe sell ceiling. Above it, the on-chain math overflows and the transaction will be rejected, so the CLI says so and suggests selling in chunks instead of letting you discover it from a failed transaction.
 
+A graduated token is quoted from its PumpAMM pool, with the same math `pump buy` and `pump sell` fill against, because migration zeroes the bonding curve. The JSON output says which with `"venue": "amm"` or `"venue": "curve"`. The pool has no sell ceiling, so `maxSafeAmount` is `null` there. If the token has graduated but its pool is not readable yet (the migration transaction is still landing), the quote says so and asks you to retry instead of pricing the trade at zero.
+
 ---
 
 ## Trading

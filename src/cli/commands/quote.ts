@@ -7,6 +7,9 @@
  * for a pure quote that account is irrelevant, so this reads global + fee
  * config + curve directly and runs the same math. The result is a command that
  * works on a machine with no key on it.
+ *
+ * A graduated token is quoted from its PumpAMM pool instead: migration zeroes
+ * the curve, and the pool is where the trade fills.
  */
 
 import type { Command } from "commander";
@@ -35,6 +38,7 @@ import {
   toJson,
   warn,
 } from "../format";
+import { quotePoolBuy, quotePoolSell } from "../poolQuote";
 
 export function registerQuoteCommand(
   program: Command,
@@ -42,7 +46,7 @@ export function registerQuoteCommand(
 ): void {
   const quote = program
     .command("quote")
-    .description("Price a trade offline: tokens out, fees, and price impact");
+    .description("Price a trade without a wallet: output, fees, and price impact");
 
   quote
     .command("buy <mint>")
@@ -111,20 +115,26 @@ async function runBuyQuote(
     mint.toBase58(),
   );
 
-  const impact = calculateBuyPriceImpact({
-    global,
-    feeConfig,
-    mintSupply: bondingCurve.tokenTotalSupply,
-    bondingCurve,
-    solAmount,
-  });
+  const graduated = bondingCurve.complete;
+  const pool = graduated ? await quotePoolBuy(ctx, mint, solAmount) : undefined;
+  const impact =
+    pool ??
+    calculateBuyPriceImpact({
+      global,
+      feeConfig,
+      mintSupply: bondingCurve.tokenTotalSupply,
+      bondingCurve,
+      solAmount,
+    });
 
-  const feesLamports = estimateBuyFee({
-    global,
-    feeConfig,
-    bondingCurve,
-    solAmount,
-  });
+  const feesLamports =
+    pool?.feesLamports ??
+    estimateBuyFee({
+      global,
+      feeConfig,
+      bondingCurve,
+      solAmount,
+    });
   const effectivePrice = impact.outputAmount.isZero()
     ? new BN(0)
     : solAmount.mul(new BN(1_000_000)).div(impact.outputAmount);
@@ -134,7 +144,8 @@ async function runBuyQuote(
       `${toJson({
         side: "buy",
         mint: mint.toBase58(),
-        graduated: bondingCurve.complete,
+        graduated,
+        venue: graduated ? "amm" : "curve",
         solIn: sol,
         solInLamports: solAmount,
         tokensOut: impact.outputAmount,
@@ -166,9 +177,7 @@ async function runBuyQuote(
       ...(impact.impactBps >= 500
         ? ["", `  ${warn(`This trade moves the price by ${formatBps(impact.impactBps)}. Split it into smaller buys to pay less.`)}`]
         : []),
-      ...(bondingCurve.complete
-        ? ["", `  ${warn("This token has graduated. The real fill routes through the PumpAMM pool, so the AMM quote applies. Run `pump pool <mint>` for the pool state.")}`]
-        : []),
+      ...(graduated ? ["", `  ${graduatedNote()}`] : []),
       "",
       c.dim(`  Execute with: pump buy ${mintArg} --sol ${sol}`),
       "",
@@ -212,29 +221,39 @@ async function runSellQuote(
     tokenAmount = tokensToRaw(options.tokens as number);
   }
 
-  const impact = calculateSellPriceImpact({
-    global,
-    feeConfig,
-    mintSupply: bondingCurve.tokenTotalSupply,
-    bondingCurve,
-    tokenAmount,
-  });
+  const graduated = bondingCurve.complete;
+  const pool = graduated ? await quotePoolSell(ctx, mint, tokenAmount) : undefined;
+  const impact =
+    pool ??
+    calculateSellPriceImpact({
+      global,
+      feeConfig,
+      mintSupply: bondingCurve.tokenTotalSupply,
+      bondingCurve,
+      tokenAmount,
+    });
 
   const grossSol = bondingCurve.virtualTokenReserves.add(tokenAmount).isZero()
     ? new BN(0)
     : tokenAmount
         .mul(bondingCurve.virtualQuoteReserves)
         .div(bondingCurve.virtualTokenReserves.add(tokenAmount));
-  const feesLamports = BN.max(new BN(0), grossSol.sub(impact.outputAmount));
-  const maxSafe = maxSafeSellAmount(bondingCurve.virtualQuoteReserves);
-  const willOverflow = tokenAmount.gt(maxSafe);
+  const feesLamports =
+    pool?.feesLamports ?? BN.max(new BN(0), grossSol.sub(impact.outputAmount));
+  // The u64 sell ceiling is a property of the curve program's math. A pool
+  // sell has no such bound.
+  const maxSafe = graduated
+    ? undefined
+    : maxSafeSellAmount(bondingCurve.virtualQuoteReserves);
+  const willOverflow = maxSafe !== undefined && tokenAmount.gt(maxSafe);
 
   if (ctx.json) {
     process.stdout.write(
       `${toJson({
         side: "sell",
         mint: mint.toBase58(),
-        graduated: bondingCurve.complete,
+        graduated,
+        venue: graduated ? "amm" : "curve",
         tokensIn: tokenAmount,
         tokensInUi: rawToTokens(tokenAmount),
         solOut: impact.outputAmount,
@@ -244,7 +263,7 @@ async function runSellQuote(
         priceImpactBps: impact.impactBps,
         priceBeforeLamports: impact.priceBefore,
         priceAfterLamports: impact.priceAfter,
-        maxSafeAmount: maxSafe,
+        maxSafeAmount: maxSafe ?? null,
         willOverflow,
       })}\n`,
     );
@@ -267,7 +286,7 @@ async function runSellQuote(
         { label: "Price before", value: formatScaledPrice(impact.priceBefore), note: "per token" },
         { label: "Price after", value: formatScaledPrice(impact.priceAfter), note: "per token" },
       ]),
-      ...(willOverflow
+      ...(maxSafe !== undefined && willOverflow
         ? [
             "",
             `  ${warn(`Above the safe sell ceiling of ${formatTokens(maxSafe)} tokens: the curve math overflows and the chain will reject it. Sell in chunks (\`pump sell ${mintArg} --percent 25\` four times).`)}`,
@@ -276,9 +295,15 @@ async function runSellQuote(
       ...(impact.impactBps >= 500
         ? ["", `  ${warn(`This trade moves the price by ${formatBps(impact.impactBps)}.`)}`]
         : []),
+      ...(graduated ? ["", `  ${graduatedNote()}`] : []),
       "",
     ].join("\n")}\n`,
   );
+}
+
+/** Built per call: colour is switched on or off after this module loads. */
+function graduatedNote(): string {
+  return c.dim("Graduated: priced from the PumpAMM pool, where the trade fills.");
 }
 
 /** Fee = sol * totalFeeBps / (totalFeeBps + 10_000), matching `quoteBuy`. */

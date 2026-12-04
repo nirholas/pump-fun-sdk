@@ -33,6 +33,7 @@ import {
   tokensToRaw,
   toJson,
 } from "../format";
+import { quotePoolBuy, quotePoolSell } from "../poolQuote";
 import { submit } from "../tx";
 import { fetchTokenBalance } from "./quote";
 
@@ -116,13 +117,17 @@ async function runBuy(
     ctx.sdk.fetchFeeConfig(),
     ctx.sdk.fetchBondingCurve(mint),
   ]);
-  const impact = calculateBuyPriceImpact({
-    global,
-    feeConfig,
-    mintSupply: bondingCurve.tokenTotalSupply,
-    bondingCurve,
-    solAmount,
-  });
+  // A graduated token fills against its pool, so that is what the summary
+  // has to quote: the retired curve would report an expected fill of zero.
+  const impact = bondingCurve.complete
+    ? await quotePoolBuy(ctx, mint, solAmount, signer.publicKey)
+    : calculateBuyPriceImpact({
+        global,
+        feeConfig,
+        mintSupply: bondingCurve.tokenTotalSupply,
+        bondingCurve,
+        solAmount,
+      });
 
   const instructions = await ctx.sdk.routedBuyInstructions({
     mint,
@@ -211,13 +216,15 @@ async function runSell(
     ctx.sdk.fetchFeeConfig(),
     ctx.sdk.fetchBondingCurve(mint),
   ]);
-  const impact = calculateSellPriceImpact({
-    global,
-    feeConfig,
-    mintSupply: bondingCurve.tokenTotalSupply,
-    bondingCurve,
-    tokenAmount: amount,
-  });
+  const impact = bondingCurve.complete
+    ? await quotePoolSell(ctx, mint, amount, signer.publicKey)
+    : calculateSellPriceImpact({
+        global,
+        feeConfig,
+        mintSupply: bondingCurve.tokenTotalSupply,
+        bondingCurve,
+        tokenAmount: amount,
+      });
 
   // `sellAllInstructions` also closes the ATA and reclaims its rent, which a
   // plain routed sell leaves behind.

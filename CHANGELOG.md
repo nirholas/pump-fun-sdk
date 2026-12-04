@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- CLI: `pump quote buy` and `pump quote sell` priced a graduated token from
+  its retired bonding curve and reported zero tokens or zero SOL out. They now
+  quote the PumpAMM pool the trade fills against, and the JSON output carries
+  a `venue` field (`"amm"` or `"curve"`). The confirmation summary of
+  `pump buy` and `pump sell` showed the same zero and is fixed the same way.
+
 ## [3.1.0] - 2026-11-19
 
 ### Fixed
