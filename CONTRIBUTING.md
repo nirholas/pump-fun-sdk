@@ -104,6 +104,7 @@ git checkout -b feat/your-feature-name
 | `npm test` | Run all tests |
 | `npm run lint` | Check for lint errors |
 | `npm run lint:fix` | Auto-fix lint errors |
+| `npm run check:docs` | Type-check the code blocks in README.md and docs/getting-started.md against `src/` (pass other files as arguments) |
 | `npm run typecheck` | Type-check without emitting |
 | `npm run clean` | Remove `dist/` directory |
 
