@@ -48,7 +48,6 @@ async function createAndBuy() {
   // Build the combined instructions
   const instructions = await PUMP_SDK.createV2AndBuyInstructions({
     global,
-    feeConfig,
     mint: mint.publicKey,
     name: "Launch Token",
     symbol: "LAUNCH",
@@ -56,10 +55,8 @@ async function createAndBuy() {
     creator: creator.publicKey,
     user: creator.publicKey,
     amount: tokensOut,
-    solAmount: solToSpend,
-    slippage: 0.01,           // 1% slippage (tight since we're first)
+    solAmount: solToSpend,    // the first buy may cost up to 1% more than this
     mayhemMode: false,
-    cashback: false,
   });
 
   // Send as a single atomic transaction
@@ -89,14 +86,14 @@ Since the token doesn't exist yet, you can't fetch its bonding curve. Use `newBo
 import { newBondingCurve, bondingCurveMarketCap } from "@nirholas/pump-sdk";
 
 const initial = newBondingCurve(global);
-console.log("Initial virtual SOL reserves:", initial.virtualSolReserves.toString());
+console.log("Initial virtual SOL reserves:", initial.virtualQuoteReserves.toString());
 console.log("Initial virtual token reserves:", initial.virtualTokenReserves.toString());
 console.log("Initial real token reserves:", initial.realTokenReserves.toString());
 
 // Calculate initial market cap
 const marketCap = bondingCurveMarketCap({
   mintSupply: initial.tokenTotalSupply,
-  virtualSolReserves: initial.virtualSolReserves,
+  virtualQuoteReserves: initial.virtualQuoteReserves,
   virtualTokenReserves: initial.virtualTokenReserves,
 });
 console.log("Initial market cap:", marketCap.toString(), "lamports");
@@ -104,13 +101,14 @@ console.log("Initial market cap:", marketCap.toString(), "lamports");
 
 ## Slippage Tips
 
-Since you're the first buyer on an atomic create-and-buy, you can use very tight slippage:
+`createV2AndBuyInstructions` takes no `slippage` argument. You are the first buyer on a curve nobody else can reach before your transaction lands, so the SDK caps the first buy at `solAmount` plus a fixed 1%.
+
+For later buys with `buyInstructions`, slippage is a percent (`5` = 5%, not `0.05`):
 
 | Scenario | Recommended Slippage |
 |----------|---------------------|
-| Create + buy (first buyer) | 0.01 (1%) |
-| Buy on active curve | 0.05 (5%) |
-| Buy on volatile token | 0.10 (10%) |
+| Buy on active curve | `5` (5%) |
+| Buy on volatile token | `10` (10%) |
 
 ## With Fee Sharing
 
@@ -122,7 +120,6 @@ import { PUMP_SDK } from "@nirholas/pump-sdk";
 // First, build the create+buy instructions
 const createBuyIxs = await PUMP_SDK.createV2AndBuyInstructions({
   global,
-  feeConfig,
   mint: mint.publicKey,
   name: "Team Token",
   symbol: "TEAM",
@@ -131,24 +128,30 @@ const createBuyIxs = await PUMP_SDK.createV2AndBuyInstructions({
   user: creator.publicKey,
   amount: tokensOut,
   solAmount: solToSpend,
-  slippage: 0.01,
   mayhemMode: false,
-  cashback: false,
 });
 
-// Then build the fee sharing config instruction
-const feeSharingIx = await PUMP_SDK.createFeeSharingConfig({
+// Then create the fee sharing config (the creator starts as its only shareholder)
+const createConfigIx = await PUMP_SDK.createFeeSharingConfig({
+  creator: creator.publicKey,
   mint: mint.publicKey,
-  admin: creator.publicKey,
-  shares: [
-    { wallet: creator.publicKey, bps: 5000 },  // 50% to creator
-    { wallet: partnerWallet, bps: 3000 },       // 30% to partner
-    { wallet: treasuryWallet, bps: 2000 },      // 20% to treasury
+  pool: null, // null until the token graduates
+});
+
+// And set the shareholders
+const updateSharesIx = await PUMP_SDK.updateFeeShares({
+  authority: creator.publicKey,
+  mint: mint.publicKey,
+  currentShareholders: [creator.publicKey],
+  newShareholders: [
+    { address: creator.publicKey, shareBps: 5000 }, // 50% to creator
+    { address: partnerWallet, shareBps: 3000 },     // 30% to partner
+    { address: treasuryWallet, shareBps: 2000 },    // 20% to treasury
   ],
 });
 
 // Combine into one transaction (or two if too large)
-const allInstructions = [...createBuyIxs, feeSharingIx];
+const allInstructions = [...createBuyIxs, createConfigIx, updateSharesIx];
 ```
 
 > **Note:** Shares must total exactly 10,000 BPS (100%). Maximum 10 shareholders.

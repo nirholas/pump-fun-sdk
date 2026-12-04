@@ -65,7 +65,7 @@ const sellIxs = await onlineSdk.sellInstructions({
   user: seller.publicKey,
   amount: tokensToSell,
   solAmount: solYouGet,
-  slippage: 0.05,  // 5% slippage tolerance
+  slippage: 5,  // percent: 5 = 5% slippage tolerance
 });
 ```
 
@@ -134,7 +134,7 @@ async function sellTokens() {
     user: seller.publicKey,
     amount: tokensToSell,
     solAmount: solOut,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
 
   // Send

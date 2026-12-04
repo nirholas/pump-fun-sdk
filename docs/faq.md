@@ -247,7 +247,7 @@ Yes! We actively use AI agents (via SperaxOS and GitHub Copilot) to improve the 
 
 ## Where can I see working code?
 
-The repository ships 50 numbered runnable examples under `examples/` (Token Lifecycle 01-10, Curve Math & Fees 11-20, Accounts & Events 21-30, Live Data 31-40, AMM & Advanced 41-50). Run any of them with `npm run example NN`. The [Examples](./examples.md) page catalogs them all.
+The repository ships 51 numbered runnable examples under `examples/` (Token Lifecycle 01-10, Curve Math & Fees 11-20, Accounts & Events 21-30, Live Data 31-40, AMM & Advanced 41-51). Run any of them with `npm run example NN`. The [Examples](./examples.md) page catalogs them all.
 
 ---
 

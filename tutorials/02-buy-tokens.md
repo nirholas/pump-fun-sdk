@@ -75,7 +75,7 @@ const buyIxs = await onlineSdk.buyInstructions({
   user: buyer.publicKey,
   amount: tokensYouGet,  // Min tokens you want
   solAmount: solToSpend, // SOL you're spending
-  slippage: 0.05,        // 5% slippage tolerance
+  slippage: 5,           // percent: 5 = 5% slippage tolerance
 });
 ```
 
@@ -83,7 +83,7 @@ const buyIxs = await onlineSdk.buyInstructions({
 
 - `amount` — The minimum number of tokens you want to receive
 - `solAmount` — The SOL amount you're willing to spend
-- `slippage` — Acceptable price deviation (0.05 = 5%)
+- `slippage`: acceptable price deviation, in percent (`5` = 5%, not `0.05`)
 - The SDK automatically creates associated token accounts if needed
 
 ## Step 4: Send the Transaction
@@ -144,7 +144,7 @@ async function buyTokens() {
     user: buyer.publicKey,
     amount: tokensOut,
     solAmount: solToSpend,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
 
   // Send

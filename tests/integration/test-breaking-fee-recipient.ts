@@ -287,7 +287,7 @@ async function runDevnetE2E() {
     user: wallet.publicKey,
     amount: expectedTokens,
     solAmount: SOL_AMOUNT,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
   // The last ix is the buy itself; earlier ones are ATA creation / extend.
   const buyIx = buyIxs[buyIxs.length - 1]!;
@@ -320,7 +320,7 @@ async function runDevnetE2E() {
     user: wallet.publicKey,
     amount: tokenBalance,
     solAmount: expectedSol,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
   const sellIx = sellIxs[sellIxs.length - 1]!;
   // 16 for non-cashback, 17 for cashback; either way the tail must be a

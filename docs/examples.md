@@ -15,7 +15,7 @@ git clone https://github.com/nirholas/pump-fun-sdk
 cd pump-fun-sdk
 npm install
 
-npm run example        # list all 50
+npm run example        # list all 51
 npm run example 11     # run one: offline buy quotes
 npm run test:examples  # run every example's test suite
 ```
@@ -89,7 +89,7 @@ MINT=<mint address>    npm run example 32          # inspect a specific token
 | 39 | routed-trading | The router that picks curve vs AMM for you |
 | 40 | websocket-trades | A live trade feed over logsSubscribe |
 
-### AMM & Advanced (41-50)
+### AMM & Advanced (41-51)
 
 | # | Example | Shows |
 |---|---------|-------|
@@ -103,6 +103,7 @@ MINT=<mint address>    npm run example 32          # inspect a specific token
 | 48 | creator-fees | Creator vault balances and fee collection |
 | 49 | token-incentives | The volume rewards system end to end |
 | 50 | vanity-mint | Vanity mint addresses, then launching with one |
+| 51 | holder-reward-launch | A holder-reward launch built offline, with the accounts a wallet will sign |
 
 ## How the examples are built
 

@@ -1,8 +1,8 @@
 # Pump SDK Tutorials
 
-> Hands-on tutorials for building on the Pump protocol with `@nirholas/pump-sdk`: 45 integration-scale tutorials here, plus one focused tutorial for each of the 50 runnable examples in [`examples/`](examples/).
+> Hands-on tutorials for building on the Pump protocol with `@nirholas/pump-sdk`: 45 integration-scale tutorials here, plus focused walkthroughs for fifteen of the 51 runnable examples in [`examples/`](examples/).
 
-Looking for the example walkthroughs? Each runnable example in the repo's top-level [`examples/`](../examples/) directory has a matching tutorial in [`examples/`](examples/) here (same number, same name), covering one SDK capability each. The numbered tutorials below are broader: full applications, bots, dashboards, and integrations.
+Looking for the example walkthroughs? Fifteen of the runnable examples in the repo's top-level [`examples/`](../examples/) directory (01-08, 11-16 and 41) have a matching tutorial in [`examples/`](examples/) here (same number, same name), covering one SDK capability each. The numbered tutorials below are broader: full applications, bots, dashboards, and integrations.
 
 ## Getting Started
 

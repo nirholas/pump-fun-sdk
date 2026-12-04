@@ -38,30 +38,26 @@ flowchart TD
 ### 1. Create Fee Sharing Config
 
 ```typescript
-const ix = PUMP_SDK.createFeeSharingConfig({
-    creator,     // token creator's PublicKey
+const ix = await PUMP_SDK.createFeeSharingConfig({
+    creator,     // token creator's PublicKey, who also pays for the account
     mint,        // token mint address
-    pool?,       // AMM pool pubkey (required for graduated tokens)
-    payer,       // transaction fee payer
-    shareholders: [
-        { address: userA, shareBps: 5000 },  // 50%
-        { address: userB, shareBps: 3000 },  // 30%
-        { address: userC, shareBps: 2000 },  // 20%
-    ]
+    pool,        // AMM pool pubkey for a graduated token, otherwise null
 });
 ```
 
 - Creates a `SharingConfig` PDA for the mint via the PumpFees program
+- The creator starts as the only shareholder; set the split with `updateFeeShares`
 - If token is graduated, pass `pool` (AMM pool pubkey)
 - The bonding curve's creator field gets pointed to the SharingConfig PDA
 
 ### 2. Update Shareholders
 
 ```typescript
-const ix = PUMP_SDK.updateFeeShares({
-    creator,      // admin PublicKey
-    mint,         // token mint
-    shareholders: [
+const ix = await PUMP_SDK.updateFeeShares({
+    authority: creator,                          // the config's admin
+    mint,                                        // token mint
+    currentShareholders: [userA, userB, userC],  // the addresses in the config now
+    newShareholders: [
         { address: userA, shareBps: 4000 },  // 40%
         { address: userB, shareBps: 3000 },  // 30%
         { address: userD, shareBps: 3000 },  // 30% (replaced userC)

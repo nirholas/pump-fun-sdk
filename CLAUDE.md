@@ -94,13 +94,22 @@ const sol = getSellSolAmountFromTokenAmount({ global, feeConfig, mintSupply, bon
 
 ### Fee sharing (shares must total 10,000 BPS)
 ```typescript
-const ix = await PUMP_SDK.createFeeSharingConfig({
+// 1. Create the config. The creator starts as its only shareholder.
+const createIx = await PUMP_SDK.createFeeSharingConfig({
+  creator,
   mint,
-  shareholders: [
+  pool: null, // the pool address once the token has graduated
+});
+
+// 2. Set the shareholders.
+const updateIx = await PUMP_SDK.updateFeeShares({
+  authority: creator,
+  mint,
+  currentShareholders: [creator],
+  newShareholders: [
     { address: creator, shareBps: 7000 },
     { address: partner, shareBps: 3000 },
   ],
-  user,
 });
 ```
 
@@ -117,7 +126,7 @@ import { PUMP_PROGRAM_ID, PUMP_AMM_PROGRAM_ID, PUMP_FEE_PROGRAM_ID } from "@nirh
 import { getBuyTokenAmountFromSolAmount, getSellSolAmountFromTokenAmount, newBondingCurve } from "@nirholas/pump-sdk";
 
 // PDAs
-import { bondingCurvePda, globalPda, feeSharingConfigPda } from "@nirholas/pump-sdk";
+import { bondingCurvePda, GLOBAL_PDA, feeSharingConfigPda } from "@nirholas/pump-sdk";
 
 // State types
 import type { BondingCurve, Global, FeeConfig, SharingConfig, Pool, Shareholder } from "@nirholas/pump-sdk";

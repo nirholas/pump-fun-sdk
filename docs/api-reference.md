@@ -1499,4 +1499,4 @@ See the [Error Reference](./errors.md) for causes and fixes.
 - [Bonding Curve Math](./bonding-curve-math.md) and [Fee Tiers](./fee-tiers.md): the math behind the quotes
 - [AMM Trading](./amm-trading.md): graduated pool operations
 
-Runnable examples: all 50 numbered examples under `examples/` exercise this API surface; run any with `npm run example NN`.
+Runnable examples: all 51 numbered examples under `examples/` exercise this API surface; run any with `npm run example NN`.

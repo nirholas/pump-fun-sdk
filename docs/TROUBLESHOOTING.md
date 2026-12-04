@@ -104,10 +104,30 @@ if (bc.virtualTokenReserves.eq(new BN(0))) {
 }
 ```
 
-### Slippage calculation seems wrong
+### Slippage units
 
-Remember:
-- Slippage is in **percentage**, not basis points: `slippage: 1` = 1%, `slippage: 0.5` = 0.5%
+The unit of `slippage` depends on the method. Passing a decimal fraction where a percent is expected is the usual cause of trades that fail with a slippage error on almost every attempt: `slippage: 0.05` in a percent slot is a 0.05% tolerance, not 5%.
+
+**Percent (`1` = 1%, `0.5` = 0.5%):**
+
+| Where | Methods |
+|-------|---------|
+| `PUMP_SDK` curve builders | `buyInstructions`, `sellInstructions`, `buyV2Instructions`, `buyExactQuoteInV2Instructions`, `sellV2Instructions`, `buyV3Instructions`, `buyExactQuoteInV3Instructions`, `sellV3Instructions` |
+| `OnlinePumpSdk` curve methods | `buyInstructions`, `sellInstructions`, `buyBySolAmount`, `sellByPercentage`, `sellAllInstructions`, `sellToTargetSol`, `sellChunked` |
+| `OnlinePumpSdk` pool liquidity | `ammDepositInstructions`, `ammWithdrawInstructions`, `quoteAmmDepositBaseIn`, `quoteAmmDepositQuoteIn`, `quoteAmmWithdraw`, `ammDepositAutocompleteFromBase`, `ammDepositAutocompleteFromQuote`, `ammWithdrawAutocomplete` |
+| `pump` CLI | `--slippage`, `PUMP_SLIPPAGE` |
+
+**Decimal fraction (`0.01` = 1%, `0.05` = 5%):**
+
+| Where | Methods |
+|-------|---------|
+| `OnlinePumpSdk` routed trades | `routedBuyInstructions`, `routedSellInstructions` |
+| `OnlinePumpSdk` pool trades | `ammBuyBySolAmount`, `ammSellByTokenAmount`, and the `slippage` field of `ammBuyInstructions` / `ammSellInstructions` (their `slippageBps` field takes basis points instead: `500` = 5%) |
+| `OnlinePumpSdk` pool liquidity | `quoteDepositByBase`, `quoteWithdraw`, `depositByBaseAmount`, `depositByQuoteAmount`, `withdrawByLpAmount` |
+
+`createV2AndBuyInstructions` takes no slippage: the first buy is capped at `solAmount` plus a fixed 1%.
+
+Also remember:
 - All amounts use `BN`, never JavaScript `number`, for financial math
 - SOL amounts are in **lamports** (1 SOL = 1,000,000,000 lamports)
 

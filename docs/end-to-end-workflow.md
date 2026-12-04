@@ -139,7 +139,7 @@ const { bondingCurve: latestCurve } = await sdk.fetchBuyState(
 // Current market cap in lamports
 const mcap = bondingCurveMarketCap({
   mintSupply: latestCurve.tokenTotalSupply,
-  virtualSolReserves: latestCurve.virtualSolReserves,
+  virtualQuoteReserves: latestCurve.virtualQuoteReserves,
   virtualTokenReserves: latestCurve.virtualTokenReserves,
 });
 

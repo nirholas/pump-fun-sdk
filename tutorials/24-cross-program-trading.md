@@ -55,7 +55,7 @@ async function getTokenPhase(mint: PublicKey): Promise<"bonding-curve" | "amm" |
     }
 
     const progress = bondingCurveGraduationProgress({
-      realSolReserves: bc.realSolReserves,
+      realSolReserves: bc.realQuoteReserves,
       realTokenReserves: bc.realTokenReserves,
     });
 

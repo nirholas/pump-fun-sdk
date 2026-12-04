@@ -433,7 +433,7 @@ The online wrappers (`ammBuyInstructions`, `ammSellInstructions`) accept `slippa
 
 ## Runnable examples
 
-AMM & Advanced examples 41-50 cover pool inspection, AMM quotes, buys, sells, and liquidity operations. Run them with `npm run example 41` and up.
+AMM & Advanced examples 41-51 cover pool inspection, AMM quotes, buys, sells, and liquidity operations. Run them with `npm run example 41` and up.
 
 ## Related
 

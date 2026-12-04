@@ -9,7 +9,7 @@ Beyond the core SDK (`src/`), the repository includes several companion componen
 | Directory | Purpose |
 |-----------|---------|
 | `src/` | Core SDK: instruction builders, bonding curve math, fees, PDAs, state, events, analytics, vanity mint, RPC fallback |
-| `examples/` | 50 numbered runnable examples (`npm run example NN`) |
+| `examples/` | 51 numbered runnable examples (`npm run example NN`) |
 | `rust/` | High-performance Rust vanity address generator (rayon + solana-sdk) |
 | `typescript/` | TypeScript vanity address generator (@solana/web3.js) |
 | `mcp-server/` | Model Context Protocol server for AI agent integration |

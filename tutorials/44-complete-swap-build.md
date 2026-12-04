@@ -186,7 +186,7 @@ export class Swap {
    */
   async maxSafeSell(mint: PublicKey): Promise<BN> {
     const state = await this.sdk.fetchSellState(mint, this.trader.publicKey);
-    return maxSafeSellAmount(state.bondingCurve.virtualSolReserves);
+    return maxSafeSellAmount(state.bondingCurve.virtualQuoteReserves);
   }
 
   // ── plumbing ─────────────────────────────────────────────────────

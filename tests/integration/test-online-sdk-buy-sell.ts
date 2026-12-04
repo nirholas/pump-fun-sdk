@@ -132,7 +132,7 @@ async function main() {
     user: wallet.publicKey,
     amount: expectedTokens,
     solAmount: SOL_AMOUNT,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
   assert(buyIxs.length > 0, "buyInstructions returned empty array");
 
@@ -168,7 +168,7 @@ async function main() {
     user: wallet.publicKey,
     amount: tokenBalance,
     solAmount: expectedSol,
-    slippage: 0.05,
+    slippage: 5, // percent
   });
   assert(sellIxs.length > 0, "sellInstructions returned empty array");
 

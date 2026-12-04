@@ -92,15 +92,17 @@ const amount = bnValue.mul(otherBn); // DO
 
 ### Slippage Protection
 
-Always set appropriate slippage when building buy/sell instructions. The SDK computes slippage-adjusted bounds, but setting slippage to 0 or 1.0 (100%) exposes you to front-running:
+Always set appropriate slippage when building buy/sell instructions. `buyInstructions` and `sellInstructions` take slippage in percent (`5` = 5%), and the SDK computes the slippage-adjusted bounds from it. A very wide tolerance exposes you to front-running:
 
 ```typescript
-// DANGEROUS — no slippage protection
-slippage: 1.0  // accepts any price
+// DANGEROUS: a sandwich can take half the trade's value
+slippage: 100  // accepts a price up to 100% worse
 
-// RECOMMENDED — 1-5% for most trades
-slippage: 0.05  // 5% maximum price movement
+// RECOMMENDED: 1-5% for most trades
+slippage: 5  // 5% maximum price movement
 ```
+
+A decimal fraction in a percent slot does the opposite: `slippage: 0.05` is a 0.05% tolerance, and the trade fails on almost any price movement. The routed and AMM convenience methods take a decimal instead. See [Slippage units](docs/TROUBLESHOOTING.md#slippage-units) for the unit of every method.
 
 ### Fee Sharing Validation
 

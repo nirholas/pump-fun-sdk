@@ -88,7 +88,7 @@ export async function main(): Promise<void> {
   row("LP supply", pool.lpSupply.toString());
 
   const solAmount = new BN(100_000_000); // 0.1 SOL
-  const slippage = 0.01; // 1%
+  const slippage = 1; // percent: these pool liquidity methods take 1 = 1%
 
   heading("Quote from the SOL side: quoteAmmDepositQuoteIn");
   const fromQuote = await sdk.quoteAmmDepositQuoteIn({

@@ -14,6 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   quote the PumpAMM pool the trade fills against, and the JSON output carries
   a `venue` field (`"amm"` or `"curve"`). The confirmation summary of
   `pump buy` and `pump sell` showed the same zero and is fixed the same way.
+- Docs: the README, SECURITY.md and tutorials 02, 03 and 11 passed
+  `slippage: 0.05` to `buyInstructions` / `sellInstructions` and called it 5%.
+  Those builders take percent, so it was a 0.05% tolerance that fails on
+  almost any price movement. They now pass `5`, and
+  `docs/TROUBLESHOOTING.md` lists the slippage unit of every method. Examples
+  43 and 44 had the same mistake against the pool liquidity methods.
+- Docs: the README minimal example used top-level `await`, which `npx tsx`
+  rejects in a default CommonJS project. It is now a runnable `main()`.
+- Docs: `BONDING_CURVE_NEW_SIZE` is 166, not 151; the repository ships 51
+  examples, not 50; tutorials 04 and 11 and the fee sharing examples in
+  CLAUDE.md and the fee sharing skills call the builders with the arguments
+  they actually take; stale `virtualSolReserves` / `realSolReserves` field
+  names in the tutorials are renamed to `virtualQuoteReserves` /
+  `realQuoteReserves`.
 
 ## [3.1.0] - 2026-11-19
 

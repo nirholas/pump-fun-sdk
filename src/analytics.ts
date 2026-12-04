@@ -281,7 +281,7 @@ export const INITIAL_REAL_TOKEN_RESERVES = new BN("793100000000000");
  * may differ; pass the optional `initialRealTokenReserves` override.
  *
  * @example
- * const progress = bondingCurveGraduationProgress({ realSolReserves: bc.realSolReserves, realTokenReserves: bc.realTokenReserves });
+ * const progress = bondingCurveGraduationProgress({ realSolReserves: bc.realQuoteReserves, realTokenReserves: bc.realTokenReserves });
  * console.log(`${(progress * 100).toFixed(1)}% to graduation`);
  */
 export function bondingCurveGraduationProgress({

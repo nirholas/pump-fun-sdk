@@ -37,22 +37,19 @@ Configure and manage creator fee sharing — allowing token creators to distribu
 ### 1. Create Fee Sharing Config
 
 ```typescript
-const ix = PUMP_SDK.createFeeSharingConfig({
-    creator, mint, pool, payer,
-    shareholders: [
-        { address: userA, shareBps: 5000 },  // 50%
-        { address: userB, shareBps: 3000 },  // 30%
-        { address: userC, shareBps: 2000 },  // 20%
-    ]
-});
+// The creator pays for the account and starts as the only shareholder.
+// `pool` is the AMM pool for a graduated token, otherwise null.
+const ix = await PUMP_SDK.createFeeSharingConfig({ creator, mint, pool });
 ```
 
 ### 2. Update Shareholders
 
 ```typescript
-const ix = PUMP_SDK.updateFeeShares({
-    creator, mint,
-    shareholders: [
+const ix = await PUMP_SDK.updateFeeShares({
+    authority: creator,
+    mint,
+    currentShareholders: [creator],  // the addresses in the config now
+    newShareholders: [
         { address: userA, shareBps: 4000 },
         { address: userD, shareBps: 3000 },
         { address: userB, shareBps: 3000 },

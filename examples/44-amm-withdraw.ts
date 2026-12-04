@@ -98,7 +98,7 @@ export async function main(): Promise<void> {
   );
   row("LP tokens to burn", lpToken.toString());
 
-  const slippage = 0.01; // 1%
+  const slippage = 1; // percent: these pool liquidity methods take 1 = 1%
 
   heading("Quote: quoteAmmWithdraw");
   const quote = await sdk.quoteAmmWithdraw({

@@ -29,7 +29,7 @@ The SDK never sends transactions itself. It returns `TransactionInstruction[]` t
 
 - [Quick Start](#-quick-start)
 - [The `pump` CLI](#-the-pump-cli)
-- [50 Runnable Examples](#-50-runnable-examples)
+- [51 Runnable Examples](#-51-runnable-examples)
 - [Usage Examples](#-usage-examples)
   - [Create a Token](#create-a-token)
   - [Create a Token With a `...pump` Vanity Mint](#create-a-token-with-a-pump-vanity-mint)
@@ -116,9 +116,9 @@ yarn add @nirholas/pump-sdk
 pnpm add @nirholas/pump-sdk
 ```
 
-### Peer Dependencies
+### Solana Packages
 
-The SDK requires these Solana packages (install them if not already present):
+`@solana/web3.js`, `@solana/spl-token`, `@coral-xyz/anchor` and `bn.js` are dependencies of the SDK and install with it. Install them yourself as well so your own code can import `Connection`, `PublicKey` and `BN`:
 
 ```bash
 npm install @solana/web3.js @solana/spl-token @coral-xyz/anchor bn.js
@@ -126,22 +126,41 @@ npm install @solana/web3.js @solana/spl-token @coral-xyz/anchor bn.js
 
 ### Minimal Example
 
+Save this as `index.ts`:
+
 ```typescript
 import { Connection, PublicKey } from "@solana/web3.js";
 import { OnlinePumpSdk } from "@nirholas/pump-sdk";
 
-// 1. Create an online SDK instance
-const connection = new Connection("https://api.mainnet-beta.solana.com");
-const sdk = new OnlinePumpSdk(connection);
+async function main() {
+  const [mintAddress] = process.argv.slice(2);
+  if (!mintAddress) throw new Error("Usage: npx tsx index.ts <mint>");
 
-// 2. Fetch current token state
-const mint = new PublicKey("YourTokenMintAddress...");
-const summary = await sdk.fetchBondingCurveSummary(mint);
+  // 1. Create an online SDK instance
+  const connection = new Connection("https://api.mainnet-beta.solana.com");
+  const sdk = new OnlinePumpSdk(connection);
 
-console.log("Market Cap:", summary.marketCap.toString(), "lamports");
-console.log("Graduated:", summary.isGraduated);
-console.log("Progress:", summary.progressBps / 100, "%");
+  // 2. Fetch current token state
+  const summary = await sdk.fetchBondingCurveSummary(new PublicKey(mintAddress));
+
+  console.log("Market Cap:", summary.marketCap.toString(), "lamports");
+  console.log("Graduated:", summary.isGraduated);
+  console.log("Progress:", summary.progressBps / 100, "%");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
 ```
+
+Run it with the mint address of any pump.fun token (the string at the end of its `pump.fun/coin/...` URL):
+
+```bash
+npx tsx index.ts <mint>
+```
+
+A token that has graduated prints `Graduated: true` and a market cap of `0`, because migration empties the bonding curve. Read its PumpAMM pool with `sdk.fetchPool(mint)`, or run `pump curve <mint>`, which prices it from the pool for you.
 
 ---
 
@@ -203,13 +222,13 @@ Full reference: **[docs/cli.md](docs/cli.md)**. Ten-minute walkthrough: **[tutor
 
 ---
 
-## 🧪 50 Runnable Examples
+## 🧪 51 Runnable Examples
 
-The repo ships fifty tested, runnable examples covering the entire SDK surface. Each one runs with a single command, exports its logic for offline testing, and has a matching step-by-step tutorial.
+The repo ships fifty-one tested, runnable examples covering the entire SDK surface. Each one runs with a single command and exports its logic for offline testing, and fifteen of them have a step-by-step walkthrough in [tutorials/examples/](tutorials/examples/).
 
 ```bash
 git clone https://github.com/nirholas/pump-fun-sdk && cd pump-fun-sdk && npm install
-npm run example        # list all 50
+npm run example        # list all 51
 npm run example 11     # offline buy quotes
 npm run test:examples  # run every example's test suite offline
 ```
@@ -220,7 +239,7 @@ npm run test:examples  # run every example's test suite offline
 | 11-20 | Curve Math & Fees: offline quotes, tiers, price impact |
 | 21-30 | Accounts & Events: every PDA, every decoder |
 | 31-40 | Live Data: mainnet reads, batching, WebSocket feeds |
-| 41-50 | AMM & Advanced: pools, liquidity, fee sharing, incentives, vanity mints |
+| 41-51 | AMM & Advanced: pools, liquidity, fee sharing, incentives, vanity mints, holder rewards |
 
 Full catalog: [docs/examples.md](docs/examples.md) · Browse: [examples/](examples/) · Tutorials: [tutorials/examples/](tutorials/examples/)
 
@@ -259,6 +278,8 @@ rewards PDA. Pump.fun distributes those fees to holders automatically; holders
 do not need to submit claims.
 
 ```typescript
+import { PUMP_SDK } from "@nirholas/pump-sdk";
+
 const createIx = await PUMP_SDK.createV2Instruction({
   mint: mintKeypair.publicKey,
   name: "Holder Helper",
@@ -351,7 +372,7 @@ const buyIxs = await sdk.buyInstructions({
   user,
   amount: expectedTokens,
   solAmount,
-  slippage: 0.05,         // 5% slippage tolerance
+  slippage: 5,            // percent: 5 = 5% slippage tolerance
 });
 // buyIxs is TransactionInstruction[] — compose into a VersionedTransaction and send
 ```
@@ -390,7 +411,7 @@ const sellIxs = await sdk.sellInstructions({
   user,
   amount: tokenAmount,
   solAmount: expectedSol,
-  slippage: 0.05,
+  slippage: 5,            // percent: 5 = 5% slippage tolerance
 });
 ```
 
@@ -448,7 +469,7 @@ See [docs/api-reference.md](./docs/api-reference.md) for the complete API docume
 | Class | Description |
 |-------|-------------|
 | `PumpSdk` | Offline instruction builder — no RPC connection required |
-| `OnlinePumpSdk` | Extends `PumpSdk` with RPC fetchers for account state |
+| `OnlinePumpSdk` | Wraps a `Connection`: RPC fetchers for account state, plus builders that fetch what they need |
 | `PUMP_SDK` | Pre-instantiated singleton of `PumpSdk` |
 
 ### Bonding Curve Functions
@@ -536,7 +557,7 @@ The SDK has no required environment variables. You configure it via the construc
 | `PUMP_TOKEN_MINT` | `pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn` | $PUMP token mint |
 | `MAX_SHAREHOLDERS` | `10` | Maximum shareholders in fee sharing |
 | `ONE_BILLION_SUPPLY` | `1000000000000000` | 1B tokens with 6 decimals |
-| `BONDING_CURVE_NEW_SIZE` | `151` | Bonding curve account size in bytes |
+| `BONDING_CURVE_NEW_SIZE` | `166` | Bonding curve account size in bytes |
 
 ---
 
@@ -573,7 +594,7 @@ No. `PumpSdk` (and the `PUMP_SDK` singleton) builds instructions offline. Only u
 Check `bondingCurve.complete === true` or use `sdk.isGraduated(mint)`. Graduated tokens trade on PumpAMM, not the bonding curve.
 
 **Q: What is `slippage` in buy/sell instructions?**
-A decimal fraction (e.g., `0.05` = 5%). The SDK adjusts `maxSolCost` (buy) or `minSolOutput` (sell) to protect against price movement.
+A percent for `buyInstructions`, `sellInstructions` and the other bonding curve builders: `slippage: 5` is 5%, and `slippage: 0.05` is 0.05%, which fails on almost any price movement. The SDK adjusts `maxSolCost` (buy) or `minSolOutput` (sell) by that much. The routed and `...BySolAmount` / `...ByTokenAmount` AMM helpers take a decimal instead (`0.05` = 5%). The unit of every method is listed in [Slippage units](./docs/TROUBLESHOOTING.md#slippage-units).
 
 **Q: Why do amounts use `BN` instead of `number`?**
 Solana token amounts (lamports, token units) regularly exceed JavaScript's safe integer limit (2^53). `BN` provides arbitrary-precision arithmetic.

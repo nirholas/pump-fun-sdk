@@ -149,7 +149,7 @@ async function executeBuy(mint: PublicKey, solAmount: BN): Promise<string | null
   const tokensOut = getBuyTokenAmountFromSolAmount({
     global,
     feeConfig,
-    mintSupply: buyState.mintSupply,
+    mintSupply: buyState.bondingCurve.tokenTotalSupply,
     bondingCurve: buyState.bondingCurve,
     amount: solAmount,
   });
@@ -160,7 +160,7 @@ async function executeBuy(mint: PublicKey, solAmount: BN): Promise<string | null
   }
 
   const buyIxs = await PUMP_SDK.buyInstructions({
-    global: buyState.global,
+    global,
     bondingCurveAccountInfo: buyState.bondingCurveAccountInfo,
     bondingCurve: buyState.bondingCurve,
     associatedUserAccountInfo: buyState.associatedUserAccountInfo,
@@ -168,7 +168,7 @@ async function executeBuy(mint: PublicKey, solAmount: BN): Promise<string | null
     user: wallet.publicKey,
     amount: tokensOut,
     solAmount,
-    slippage: 0.05,
+    slippage: 5, // percent
     tokenProgram: buyState.tokenProgram,
   });
 
@@ -207,13 +207,14 @@ async function executeSell(mint: PublicKey, tokenAmount: BN): Promise<string | n
   }
 
   const sellIxs = await PUMP_SDK.sellInstructions({
-    global: sellState.global,
+    global,
     bondingCurveAccountInfo: sellState.bondingCurveAccountInfo,
     bondingCurve: sellState.bondingCurve,
     mint,
     user: wallet.publicKey,
     amount: tokenAmount,
-    slippage: 0.05,
+    solAmount: solOut,
+    slippage: 5, // percent
     tokenProgram: sellState.tokenProgram,
   });
 

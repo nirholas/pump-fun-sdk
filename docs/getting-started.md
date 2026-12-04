@@ -158,7 +158,7 @@ const ixs = await PUMP_SDK.buyInstructions({
 });
 ```
 
-Runnable examples: the repository ships 50 numbered, runnable examples under `examples/`. Start with Token Lifecycle (01-10): `npm run example 01`.
+Runnable examples: the repository ships 51 numbered, runnable examples under `examples/`. Start with Token Lifecycle (01-10): `npm run example 01`.
 
 ## Working from a clone
 

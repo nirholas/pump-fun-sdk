@@ -132,7 +132,7 @@ function generatePriceCurve(global: Global, feeConfig: FeeConfig, steps: number 
     const tokensIn = stepSize.muln(i);
     // Simulate the curve state after buying `tokensIn` tokens
     const virtualTokens = curve.virtualTokenReserves.sub(tokensIn);
-    const virtualSol = curve.virtualSolReserves
+    const virtualSol = curve.virtualQuoteReserves
       .mul(curve.virtualTokenReserves)
       .div(virtualTokens);
 
