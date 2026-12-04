@@ -198,7 +198,7 @@ FeMbDoX7R1Psc4GEcvJdsbNbZA3bfztcyDCatJVJpump live on the bonding curve
 | Command | What it does |
 |---|---|
 | `pump curve` / `price` / `pool` / `global` | Read curve, price, AMM pool, and protocol state |
-| `pump quote buy\|sell` | Price a trade offline: output, fees, effective price, impact |
+| `pump quote buy\|sell` | Price a trade without a wallet, on the curve or the AMM pool: output, fees, effective price, impact |
 | `pump buy` / `sell` | Trade, auto-routing between the bonding curve and PumpAMM |
 | `pump create` | Launch a token, optionally with an atomic first buy |
 | `pump vanity` | Grind a `...pump` mint address |
