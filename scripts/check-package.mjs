@@ -35,6 +35,7 @@ try {
   const required = [
     "package.json",
     "LICENSE",
+    "NOTICE",
     "README.md",
     "dist/index.js",
     "dist/index.d.ts",
