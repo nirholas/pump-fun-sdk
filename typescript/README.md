@@ -305,7 +305,7 @@ Longer patterns take exponentially longer. Consider:
 
 ## License
 
-MIT License - see [LICENSE](../LICENSE) for details.
+Proprietary. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
 
 ## Contributing
 

@@ -254,7 +254,7 @@ let address = generate_with_suffix("99", 4)?; // 4 threads
 
 ## License
 
-MIT OR Apache-2.0
+Proprietary. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
 
 ## Contributing
 
