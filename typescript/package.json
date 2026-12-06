@@ -45,12 +45,12 @@
     "@solana/web3.js": "^1.91.0"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.0.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "eslint": "^8.57.0",
-    "jest": "^29.7.0",
+    "jest": "^30.5.2",
     "prettier": "^3.2.0",
     "ts-jest": "^29.1.0",
     "ts-node": "^10.9.0",
@@ -62,6 +62,7 @@
     "js-yaml@^3": "^3.15.2",
     "js-yaml@^4": "^4.3.2",
     "minimatch@^9": "^11.0.4",
+    "minimatch@^10": "^11.0.4",
     "glob": "^14.0.6"
   },
   "files": [
