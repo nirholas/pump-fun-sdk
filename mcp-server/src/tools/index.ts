@@ -209,7 +209,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     handler: getAmmQuote,
   },
 
-  // ── Trading (6) ──
+  // ── Trading (13) ──
   {
     name: "build_buy_instructions",
     description: "Build transaction instructions to buy tokens on the bonding curve with SOL",
@@ -339,7 +339,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     handler: buildUpdateFeeShares,
   },
 
-  // ── Analytics (7) ──
+  // ── Analytics (12) ──
   {
     name: "get_bonding_curve_state",
     description: "Get raw bonding curve account data: reserves, supply, completion status, creator",
@@ -483,7 +483,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     handler: buildClaimShare,
   },
 
-  // ── Wallet (5) ──
+  // ── Wallet (7) ──
   {
     name: "generate_keypair",
     description: "Generate a new Solana keypair (Ed25519). Key material is zeroized after return.",

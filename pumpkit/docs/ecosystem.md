@@ -306,7 +306,7 @@ A web-based desktop environment with a full app store, file system, and windowed
             ▼               ▼               ▼
      ┌─────────────┐ ┌──────────┐ ┌────────────────┐
      │ Telegram Bot │ │ Channel  │ │ MCP Server     │
-     │              │ │ Bot      │ │ (53 tools)     │
+     │              │ │ Bot      │ │ (67 tools)     │
      └──────────────┘ └──────────┘ └────────────────┘
 
      ┌──────────────┐ ┌──────────┐ ┌────────────────┐

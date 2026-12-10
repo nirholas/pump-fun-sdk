@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createFallbackConnection, parseEndpoints } from "@nirholas/pump-sdk";
@@ -5,6 +6,9 @@ import { MCP_VERSION, type ServerState } from "./types.js";
 import { registerToolHandlers } from "./handlers/tools.js";
 import { registerResourceHandlers } from "./handlers/resources.js";
 import { registerPromptHandlers } from "./handlers/prompts.js";
+import { ALL_TOOLS } from "./tools/index.js";
+
+const pkg = createRequire(import.meta.url)("../package.json") as { version: string };
 
 export class SolanaWalletMCPServer {
   private server: Server;
@@ -19,7 +23,7 @@ export class SolanaWalletMCPServer {
     this.server = new Server(
       {
         name: "pump-fun-mcp-server",
-        version: "1.0.0",
+        version: pkg.version,
       },
       {
         capabilities: {
@@ -74,7 +78,8 @@ export class SolanaWalletMCPServer {
     // Log to stderr — stdout is reserved for MCP JSON-RPC
     console.error("Pump Fun MCP Server started");
     console.error(`Protocol version: ${MCP_VERSION}`);
-    console.error(`Tools: 53 (wallet, quoting, trading, fees, analytics, AMM, social, metadata, incentives)`);
+    console.error(`Version: ${pkg.version}`);
+    console.error(`Tools: ${ALL_TOOLS.length} (wallet, quoting, trading, fees, analytics, AMM, social, metadata, incentives)`);
   }
 
   async shutdown(): Promise<void> {

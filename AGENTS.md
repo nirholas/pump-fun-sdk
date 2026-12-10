@@ -9,7 +9,7 @@ The Pump SDK (`@nirholas/pump-sdk`) is a TypeScript SDK for the Pump protocol �
 The repository also includes:
 - **Rust vanity address generator** — multi-threaded, 100K+ keys/sec with rayon + solana-sdk
 - **TypeScript vanity generator** — educational reference implementation with @solana/web3.js
-- **MCP server** — Model Context Protocol server for AI agent integration (53 tools)
+- **MCP server** — Model Context Protocol server for AI agent integration (67 tools)
 - **Telegram bot** — PumpFun activity monitor with 10 commands (fee claims, CTO alerts, whale trades, graduation)
 - **WebSocket relay server** — Real-time token launch broadcasting to browser clients
 - **Live dashboards** — Standalone browser UIs for token launches and trade analytics
@@ -74,7 +74,7 @@ The repository also includes:
 
 ## Agent Skill Files
 
-See `.github/skills/` for 28 detailed skill documents. Each skill has an `applyTo` frontmatter pattern — skills are only loaded when editing files matching their glob.\n\nKey skills: pump-sdk-core, bonding-curve, bonding-curve-math, token-lifecycle, fee-system, fee-sharing, token-incentives, solana-program-architecture, solana-wallet, rust-vanity-gen, rust-vanity-generator, typescript-vanity-generator, mcp-server, shell-scripting-cli, security-practices.\n\n## Performance Constraints\n\n| Component | Metric | Notes |\n|-----------|--------|-------|\n| SDK offline instructions | < 1ms | Pure functions, no async |\n| SDK online (RPC) | 50–500ms | Batch with `getMultipleAccountsInfo` |\n| Rust vanity | 100K+ keys/sec | Multi-threaded; use for production |\n| TS vanity | ~1K keys/sec | Educational only |\n| WebSocket relay | 10K conn, 50K msg/sec | Per vCPU |\n\n## MCP Server Status\n\nThe MCP server is **implemented** in `mcp-server/`. It provides 55 tools, 4 resources, and 5 prompts via MCP v2024-11-05. See `mcp-server/README.md`.\n\n## Well-Known Files
+See `.github/skills/` for 28 detailed skill documents. Each skill has an `applyTo` frontmatter pattern — skills are only loaded when editing files matching their glob.\n\nKey skills: pump-sdk-core, bonding-curve, bonding-curve-math, token-lifecycle, fee-system, fee-sharing, token-incentives, solana-program-architecture, solana-wallet, rust-vanity-gen, rust-vanity-generator, typescript-vanity-generator, mcp-server, shell-scripting-cli, security-practices.\n\n## Performance Constraints\n\n| Component | Metric | Notes |\n|-----------|--------|-------|\n| SDK offline instructions | < 1ms | Pure functions, no async |\n| SDK online (RPC) | 50–500ms | Batch with `getMultipleAccountsInfo` |\n| Rust vanity | 100K+ keys/sec | Multi-threaded; use for production |\n| TS vanity | ~1K keys/sec | Educational only |\n| WebSocket relay | 10K conn, 50K msg/sec | Per vCPU |\n\n## MCP Server Status\n\nThe MCP server is **implemented** in `mcp-server/`. It provides 67 tools, 3 resource URIs (1 static, 2 templates), and 5 prompts via MCP v2024-11-05. See `mcp-server/README.md`.\n\n## Well-Known Files
 
 - `.well-known/ai-plugin.json` — AI plugin manifest
 - `.well-known/agent.json` — Agent capabilities and configuration

@@ -1,23 +1,37 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nirholas/pump-fun-sdk",
-  "description": "Build extend and maintain pump - Token creation buying selling migration fee collection",
+  "description": "MCP server for the Pump protocol on Solana: 67 tools for quotes, trades, fees, AMM and wallets.",
   "title": "Pump SDK MCP Server",
   "websiteUrl": "https://sdk.pumpk.it",
   "repository": {
     "url": "https://github.com/nirholas/pump-fun-sdk",
     "source": "github"
   },
-  "version": "1.0.2",
+  "version": "1.1.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "pump-fun-mcp",
-      "version": "1.0.0",
+      "version": "1.1.3",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "environmentVariables": [
+        {
+          "name": "SOLANA_RPC_URL",
+          "description": "Solana RPC endpoint. Defaults to https://api.mainnet-beta.solana.com.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "SOLANA_RPC_URLS",
+          "description": "Comma-separated RPC endpoints tried in order with failover. Takes precedence over SOLANA_RPC_URL.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     }
   ]
 }

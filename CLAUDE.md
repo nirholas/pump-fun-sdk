@@ -209,7 +209,7 @@ interface Global {
 | `src/idl/` | Anchor IDL JSON + generated TypeScript types for all 3 programs |
 | `rust/` | Rust vanity address generator (rayon + solana-sdk, 100K+ keys/sec) |
 | `typescript/` | TypeScript vanity generator (educational, ~1K keys/sec) |
-| `mcp-server/` | MCP server (55 tools, 4 resources, 5 prompts) |
+| `mcp-server/` | MCP server (67 tools, 3 resource URIs, 5 prompts) |
 | `telegram-bot/` | PumpFun Telegram bot |
 | `websocket-server/` | WebSocket relay server |
 | `live/` | Browser dashboards (HTML/JS) |

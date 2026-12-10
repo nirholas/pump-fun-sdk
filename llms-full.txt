@@ -6,7 +6,7 @@ This file provides comprehensive context for AI assistants working with this cod
 
 ## Project Overview
 
-The Pump SDK (`@nirholas/pump-sdk`) is a TypeScript SDK for the Pump protocol — a Solana-based token launchpad with bonding curve pricing, automatic AMM migration, tiered fees, creator fee sharing, token incentives, and social fee integrations. Also includes vanity address generators (Rust + TypeScript), MCP server (55 tools), WebSocket relay, live dashboards, 4 Telegram bots, bot fleet orchestrator, AI trading bot, unified dashboard, pumpkit monorepo, and production shell scripts. Uses ONLY official Solana Labs libraries for all cryptographic operations.
+The Pump SDK (`@nirholas/pump-sdk`) is a TypeScript SDK for the Pump protocol — a Solana-based token launchpad with bonding curve pricing, automatic AMM migration, tiered fees, creator fee sharing, token incentives, and social fee integrations. Also includes vanity address generators (Rust + TypeScript), MCP server (67 tools), WebSocket relay, live dashboards, 4 Telegram bots, bot fleet orchestrator, AI trading bot, unified dashboard, pumpkit monorepo, and production shell scripts. Uses ONLY official Solana Labs libraries for all cryptographic operations.
 
 ## Official Libraries Only
 
@@ -117,7 +117,7 @@ Educational reference implementation:
 ### MCP Server (mcp-server/)
 
 Fully implemented Model Context Protocol server (v2024-11-05):
-- 55 tools organized by category: quoting (8), trading (6), fees (8), analytics (7), AMM (5), social fees (6), wallet (7), token incentives (5), metadata (3)
+- 67 tools organized by category: quoting (8), trading (13), fees (8), analytics (12), AMM (5), social fees (6), wallet (7), token incentives (5), metadata (3)
 - 4 resource URIs: solana://config, solana://keypair/{id}, solana://address/{pubkey}, plus 1 static resource
 - 5 prompts: create_token (step-by-step token creation), buy_token (bonding curve/AMM buying), setup_fee_sharing (fee configuration), check_portfolio (wallet analysis), graduation_check (token graduation status)
 - stdio transport, session keypair management with zeroization on shutdown

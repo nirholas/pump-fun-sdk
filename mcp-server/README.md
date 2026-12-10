@@ -1,10 +1,10 @@
 # Pump Fun MCP Server
 
-> Model Context Protocol server for the Pump SDK — 55 tools for token creation, trading, fees, analytics, and wallet management on Solana.
+> Model Context Protocol server for the Pump SDK: 67 tools for token creation, trading, fees, analytics, and wallet management on Solana.
 
 ## Overview
 
-The MCP server exposes the full [Pump Fun SDK](https://github.com/nicholasb4711/pump-fun-sdk) as an AI-agent-compatible service using the [Model Context Protocol](https://modelcontextprotocol.io/) (v2024-11-05). Any MCP-compatible client (Claude Desktop, Cursor, VS Code Copilot, custom agents) can call these tools to interact with the Pump protocol on Solana.
+The MCP server exposes the full [Pump Fun SDK](https://github.com/nirholas/pump-fun-sdk) as an AI-agent-compatible service using the [Model Context Protocol](https://modelcontextprotocol.io/) (v2024-11-05). Any MCP-compatible client (Claude Desktop, Cursor, VS Code Copilot, custom agents) can call these tools to interact with the Pump protocol on Solana.
 
 ## Architecture
 
@@ -16,8 +16,8 @@ Client (Claude, Cursor, etc.)
 │   MCP Server (this package) │
 │                             │
 │  ┌─────────────────┐        │
-│  │ Tool Handlers   │ 55 tools│
-│  │ Resource Handlers│ 4 URIs │
+│  │ Tool Handlers   │ 67 tools│
+│  │ Resource Handlers│ 3 URIs │
 │  │ Prompt Handlers  │ 5 flows│
 │  └─────────────────┘        │
 │           │                 │
@@ -36,19 +36,18 @@ Client (Claude, Cursor, etc.)
 |----------|-------|-------------|
 | **Wallet** | 7 | Generate keypairs, vanity addresses, sign/verify messages, validate addresses |
 | **Quoting** | 8 | Buy/sell quotes, price impact, market cap, bonding curve summary, graduation progress |
-| **Trading** | 6 | Build buy/sell/create/migrate instructions, AMM swaps |
+| **Trading** | 13 | Build buy/sell/create/migrate instructions, AMM swaps |
 | **Fees** | 8 | Fee tiers, breakdowns, creator vault, distribution, shareholder management |
-| **Analytics** | 7 | Bonding curve analysis, token info, creator profiles, graduation status |
+| **Analytics** | 12 | Bonding curve analysis, token info, creator profiles, graduation status |
 | **AMM** | 5 | Pool info, reserves, pricing, deposit/withdraw liquidity |
 | **Social Fees** | 6 | Fee sharing configuration, shareholder management, vault operations |
-| **Metadata** | 4 | Token metadata, off-chain URI resolution, mint details |
-| **Token Incentives** | 4 | Unclaimed tokens, current day earnings, volume stats, claim instructions |
+| **Metadata** | 3 | Token metadata, off-chain URI resolution, mint details |
+| **Token Incentives** | 5 | Unclaimed tokens, current day earnings, volume stats, claim instructions |
 
 ## Resources
 
 | URI | Description |
 |-----|-------------|
-| `solana://programs` | Pump protocol program IDs |
 | `solana://config` | SDK version and configuration |
 | `solana://keypair/{id}` | Generated keypair (public info only) |
 | `solana://address/{pubkey}` | Address validation and type info |
@@ -67,6 +66,14 @@ Client (Claude, Cursor, etc.)
 
 ### Install
 
+Run the published package with npx (Node.js 22.20+ or 24.5+):
+
+```bash
+npx -y pump-fun-mcp
+```
+
+Or build from source:
+
 ```bash
 cd mcp-server
 npm install
@@ -81,8 +88,8 @@ Add to `claude_desktop_config.json`:
 {
   "mcpServers": {
     "pump-fun": {
-      "command": "node",
-      "args": ["/path/to/pump-fun-sdk/mcp-server/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "pump-fun-mcp"],
       "env": {
         "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
       }
@@ -122,6 +129,7 @@ npm test       # Run vitest
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` | Solana RPC endpoint |
+| `SOLANA_RPC_URLS` | unset | Comma-separated RPC endpoints, tried in order with automatic failover. Takes precedence over `SOLANA_RPC_URL`. |
 
 ## Security
 
@@ -145,7 +153,7 @@ mcp-server/
 │   │   ├── resources.ts      # ListResources + ReadResource handlers
 │   │   └── prompts.ts        # ListPrompts + GetPrompt handlers
 │   ├── tools/
-│   │   ├── index.ts          # ALL_TOOLS registry (55 tools)
+│   │   ├── index.ts          # ALL_TOOLS registry (67 tools)
 │   │   ├── quoting.ts        # Buy/sell quotes, price impact
 │   │   ├── trading.ts        # Instruction builders
 │   │   ├── fees.ts           # Fee tiers, distribution

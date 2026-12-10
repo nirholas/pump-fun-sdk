@@ -8,7 +8,7 @@ The Pump SDK (`@nirholas/pump-sdk`) is a TypeScript SDK for the Pump protocol on
 - **Core SDK** (`src/`) — Offline-first instruction builders returning `TransactionInstruction[]`
 - **Rust vanity generator** (`rust/`) — 100K+ keys/sec with rayon + solana-sdk
 - **TypeScript vanity generator** (`typescript/`) — Educational @solana/web3.js implementation
-- **MCP server** (`mcp-server/`) — Model Context Protocol for AI agents (53 tools)
+- **MCP server** (`mcp-server/`) — Model Context Protocol for AI agents (67 tools)
 - **Telegram bot** (`telegram-bot/`) — PumpFun activity monitor (10 commands)
 - **WebSocket relay** (`websocket-server/`) — Real-time token launch broadcasting
 - **Live dashboards** (`live/`) — Browser UIs for token launches and trades
@@ -64,7 +64,7 @@ When generating code, respect these measured performance characteristics:
 
 ## MCP Server Status
 
-The MCP server is **implemented** in `mcp-server/`. It provides 55 tools, 4 resources, and 5 prompts via the Model Context Protocol (v2024-11-05). See `mcp-server/README.md` for setup.
+The MCP server is **implemented** in `mcp-server/`. It provides 67 tools, 3 resource URIs (1 static, 2 templates), and 5 prompts via the Model Context Protocol (v2024-11-05). See `mcp-server/README.md` for setup.
 
 ### Terminal Management (MANDATORY)
 
