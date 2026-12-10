@@ -73,7 +73,6 @@ export const PUBLIC_CANDIDATES = [
 	'https://solana-mainnet.public.blastapi.io',
 	'https://rpc.magicblock.app/mainnet',
 	'https://solana.w3node.com/rpc',
-	'https://go.getblock.io/4136d34f90a6488b84214ae26f0ed5f4',
 ];
 
 function parseArgs(argv) {
