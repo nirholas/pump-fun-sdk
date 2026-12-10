@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 # Copy root SDK first (needed as local dependency)
@@ -16,7 +16,7 @@ WORKDIR /app/swarm-bot
 RUN npm install && npx tsc
 
 # ── Production stage ──────────────────────────────────────────────────────────
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 
 RUN apk add --no-cache tini
