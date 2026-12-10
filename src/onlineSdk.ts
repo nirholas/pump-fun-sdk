@@ -82,7 +82,11 @@ import {
   socialFeePda,
   userVolumeAccumulatorPda,
 } from "./pda";
-import { computeFeesBps } from "./fees";
+import {
+  type Block0TradeContext,
+  computeFeesBps,
+  getBlock0TaxBps,
+} from "./fees";
 import {
   getPumpAmmProgram,
   getPumpFeeProgram,
@@ -258,6 +262,32 @@ export class OnlinePumpSdk {
       throw new Error(`Global account not found: ${GLOBAL_PDA.toBase58()}`);
     }
     return PUMP_SDK.decodeGlobal(accountInfo);
+  }
+
+  /**
+   * The slot and signer Pump's block 0 tax is decided by, for a curve trade
+   * by `user`, or `undefined` when the tax cannot apply (the rate is 0, the
+   * curve predates the tax, or `user` is its `taxExemptCreator`), so the slot
+   * is only fetched when it matters. The slot is read at `processed`: a
+   * transaction lands at or after it, so a curve still in its creation slot
+   * is quoted with the tax (a later landing only pays less), and a curve past
+   * it is never taxed.
+   */
+  async block0TradeContext(
+    global: Global,
+    bondingCurve: BondingCurve,
+    user: PublicKey,
+  ): Promise<Block0TradeContext | undefined> {
+    if (
+      getBlock0TaxBps({
+        global,
+        bondingCurve,
+        trade: { slot: bondingCurve.createdAtSlot ?? 0, user },
+      }).isZero()
+    ) {
+      return undefined;
+    }
+    return { slot: await this.connection.getSlot("processed"), user };
   }
 
   /**
@@ -701,6 +731,11 @@ export class OnlinePumpSdk {
         mintSupply: sellState.bondingCurve.tokenTotalSupply,
         bondingCurve: sellState.bondingCurve,
         amount: chunk,
+        trade: await this.block0TradeContext(
+          global,
+          sellState.bondingCurve,
+          user,
+        ),
       });
 
       const ixs = await PUMP_SDK.sellInstructions({
@@ -1410,6 +1445,7 @@ export class OnlinePumpSdk {
       mintSupply: bondingCurve.tokenTotalSupply,
       bondingCurve,
       amount,
+      trade: await this.block0TradeContext(globalState, bondingCurve, user),
     });
 
     const sellIxs = await PUMP_SDK.sellInstructions({
@@ -1465,12 +1501,14 @@ export class OnlinePumpSdk {
     ]);
 
     const { bondingCurve } = buyState;
+    const trade = await this.block0TradeContext(global, bondingCurve, user);
     const impact = calculateBuyPriceImpact({
       global,
       feeConfig,
       mintSupply: bondingCurve.tokenTotalSupply,
       bondingCurve,
       solAmount,
+      trade,
     });
 
     // Fee = sol * totalFeeBps / (totalFeeBps + 10_000)
@@ -1483,7 +1521,9 @@ export class OnlinePumpSdk {
       virtualTokenReserves: bondingCurve.virtualTokenReserves,
     });
     const isCreatorSet = !bondingCurve.creator.equals(PublicKey.default);
-    const totalFeeBps = protocolFeeBps.add(isCreatorSet ? creatorFeeBps : new BN(0));
+    const totalFeeBps = protocolFeeBps
+      .add(getBlock0TaxBps({ global, bondingCurve, trade }))
+      .add(isCreatorSet ? creatorFeeBps : new BN(0));
     const feesLamports = totalFeeBps.isZero()
       ? new BN(0)
       : solAmount.mul(totalFeeBps).div(totalFeeBps.addn(10_000));
@@ -1533,6 +1573,7 @@ export class OnlinePumpSdk {
       mintSupply: buyState.bondingCurve.tokenTotalSupply,
       bondingCurve: buyState.bondingCurve,
       amount: solAmount,
+      trade: await this.block0TradeContext(global, buyState.bondingCurve, user),
     });
 
     return PUMP_SDK.buyInstructions({
@@ -1595,6 +1636,7 @@ export class OnlinePumpSdk {
       mintSupply: buyState.bondingCurve.tokenTotalSupply,
       bondingCurve: buyState.bondingCurve,
       amount: quoteAmountIn,
+      trade: await this.block0TradeContext(global, buyState.bondingCurve, user),
     });
 
     return PUMP_SDK.buyInstructions({
@@ -1663,6 +1705,11 @@ export class OnlinePumpSdk {
       mintSupply: sellState.bondingCurve.tokenTotalSupply,
       bondingCurve: sellState.bondingCurve,
       amount: baseAmountIn,
+      trade: await this.block0TradeContext(
+        global,
+        sellState.bondingCurve,
+        user,
+      ),
     });
 
     return PUMP_SDK.sellInstructions({
@@ -1752,6 +1799,7 @@ export class OnlinePumpSdk {
       mintSupply: bondingCurve.tokenTotalSupply,
       bondingCurve,
       tokenAmount: amount,
+      trade: await this.block0TradeContext(global, bondingCurve, user),
     });
 
     // Gross SOL before fees: amount * vSol / (vToken + amount)
@@ -1825,6 +1873,11 @@ export class OnlinePumpSdk {
       mintSupply: sellState.bondingCurve.tokenTotalSupply,
       bondingCurve: sellState.bondingCurve,
       amount,
+      trade: await this.block0TradeContext(
+        global,
+        sellState.bondingCurve,
+        user,
+      ),
     });
 
     return PUMP_SDK.sellInstructions({
@@ -1878,12 +1931,18 @@ export class OnlinePumpSdk {
       this.fetchFeeConfig(),
     ]);
 
+    const trade = await this.block0TradeContext(
+      global,
+      sellState.bondingCurve,
+      user,
+    );
     const amount = getTokenAmountForTargetSol({
       global,
       feeConfig,
       mintSupply: sellState.bondingCurve.tokenTotalSupply,
       bondingCurve: sellState.bondingCurve,
       targetSol,
+      trade,
     });
 
     if (amount.isZero()) return [];
@@ -1896,6 +1955,7 @@ export class OnlinePumpSdk {
       mintSupply: sellState.bondingCurve.tokenTotalSupply,
       bondingCurve: sellState.bondingCurve,
       amount,
+      trade,
     });
 
     return PUMP_SDK.sellInstructions({
@@ -2803,15 +2863,24 @@ export class OnlinePumpSdk {
       this.resolveCreateQuote(quoteMint),
     ]);
 
-    // Compute expected tokens at the initial bonding curve state
-    const initialBc: BondingCurve = newBondingCurve(
-      global,
-      quote.params.quoteMint ?? PublicKey.default,
-      quote.quoteControl,
-      creatorFeeBps,
-      holderReward,
-      quote.pumpQuoteCurve,
-    );
+    // Compute expected tokens at the initial bonding curve state. The buy
+    // lands in the create's own slot, so a buyer other than `creator` (the
+    // curve's `tax_exempt_creator`) pays Pump's block 0 tax when it is on.
+    const taxed = !global.block0TaxBps.isZero() && !user.equals(creator);
+    const slot = taxed ? await this.connection.getSlot("processed") : 0;
+    const initialBc: BondingCurve = {
+      ...newBondingCurve(
+        global,
+        quote.params.quoteMint ?? PublicKey.default,
+        quote.quoteControl,
+        creatorFeeBps,
+        holderReward,
+        quote.pumpQuoteCurve,
+      ),
+      createdAtSlot: new BN(slot),
+      taxExemptCreator: creator,
+    };
+    const trade = taxed ? { slot, user } : undefined;
     const tokensOut = quote.params.quoteMint
       ? getBuyV3TokenAmountFromQuoteAmount({
           global,
@@ -2820,6 +2889,7 @@ export class OnlinePumpSdk {
           bondingCurve: initialBc,
           amount: solAmount,
           curveBaseTokenBalance: global.tokenTotalSupply,
+          trade,
         })
       : getBuyTokenAmountFromSolAmount({
           global,
@@ -2827,6 +2897,7 @@ export class OnlinePumpSdk {
           mintSupply: global.tokenTotalSupply,
           bondingCurve: initialBc,
           amount: solAmount,
+          trade,
         });
 
     return PUMP_SDK.createV2AndBuyInstructions({

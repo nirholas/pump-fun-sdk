@@ -79,6 +79,7 @@ export type {
 } from "./sdk";
 export {
   getFee,
+  getBlock0TaxBps,
   getFeeRecipient,
   computeFeesBps,
   calculateFeeTier,
@@ -101,7 +102,11 @@ export {
   patchBcInstruction,
   patchAmmInstruction,
 } from "./fees";
-export type { CalculatedFeesBps, BreakingFeeValidation } from "./fees";
+export type {
+  Block0TradeContext,
+  CalculatedFeesBps,
+  BreakingFeeValidation,
+} from "./fees";
 export {
   OnlinePumpSdk,
   parsePumpEventsFromLogs,

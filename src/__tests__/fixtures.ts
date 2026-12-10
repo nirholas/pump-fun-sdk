@@ -50,6 +50,8 @@ export function makeGlobal(overrides: Partial<Global> = {}): Global {
     holderRewardClaimAuthority: TEST_PUBKEY,
     isHolderRewardEnabled: true,
     maxCurveDepth: 0,
+    minConfigurableCreatorFeeBps: new BN(0),
+    block0TaxBps: new BN(0),
     ...overrides,
   };
 }
@@ -79,6 +81,8 @@ export function makeBondingCurve(
     initialVirtualQuoteReserves: new BN("30000000000"),
     postCompleteBaseOut: new BN(0),
     postCompleteQuoteIn: new BN(0),
+    createdAtSlot: new BN(0),
+    taxExemptCreator: PublicKey.default,
     ...overrides,
   };
 }

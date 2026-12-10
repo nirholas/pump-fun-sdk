@@ -227,7 +227,7 @@ export const AMM_GLOBAL_CONFIG_SIZE = 949;
  * the fields a shorter curve lacks at their defaults (zero, `false`, the zero
  * key), which is exactly what zero-padding to this length yields.
  */
-export const BONDING_CURVE_SIZE = 166;
+export const BONDING_CURVE_SIZE = 206;
 
 /**
  * The shortest `BondingCurve` layout the program ever wrote
@@ -236,11 +236,12 @@ export const BONDING_CURVE_SIZE = 166;
 export const BONDING_CURVE_INITIALIZE_SIZE = 49;
 
 /**
- * pump `Global::SIZE` with every field the bundled IDL declares. A live
- * account written before `max_curve_depth` existed is shorter; zero-padding
- * it reads the missing fields at the program's defaults.
+ * pump `Global::SIZE` with every field the bundled IDL declares, ending in
+ * `block0_tax_bps` (bytes 1096..1104). A live account written before a
+ * trailing field existed is shorter; zero-padding it reads the missing fields
+ * at the program's defaults.
  */
-export const GLOBAL_SIZE = 1088;
+export const GLOBAL_SIZE = 1104;
 
 /**
  * `FeeConfig` account lengths (pump-fees `FeeConfig::{INITIALIZE_SIZE,
@@ -991,7 +992,7 @@ export class PumpSdk {
 
   /**
    * Decodes a `BondingCurve` of every length the program has written (49,
-   * 81, 82, 83, 115, 124, 125, 141, the extended 151 and the current 166
+   * 81, 82, 83, 115, 124, 125, 141, the extended 151, 166 and the current 206
    * bytes): every layout is a prefix of the next and the fields a shorter
    * curve lacks read as their defaults, so the data is zero-padded to
    * `BONDING_CURVE_SIZE`. Throws below the 49-byte initial layout, as the

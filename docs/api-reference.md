@@ -919,6 +919,20 @@ const fee = getFee({
 });
 ```
 
+#### `getBlock0TaxBps(params)`
+
+The block 0 tax rate a curve trade pays: `global.block0TaxBps` when `trade.slot` is at or before `bondingCurve.createdAtSlot` and `trade.user` is not `bondingCurve.taxExemptCreator`, otherwise 0. `getFee` and the buy and sell quote functions (`getBuyTokenAmountFromSolAmount`, `getBuySolAmountFromTokenAmount`, `getSellSolAmountFromTokenAmount`, `getTokenAmountForTargetSol`, the v3 quotes and the price impact helpers) take the same optional `trade` and add this rate to the protocol fee. `OnlinePumpSdk.block0TradeContext(global, bondingCurve, user)` builds it, or returns `undefined` when the tax cannot apply.
+
+```typescript
+import { getBlock0TaxBps } from "@nirholas/pump-sdk";
+
+const taxBps = getBlock0TaxBps({
+  global: await sdk.fetchGlobal(),
+  bondingCurve: await sdk.fetchBondingCurve(mint),
+  trade: { slot: await connection.getSlot("processed"), user: wallet.publicKey },
+});
+```
+
 #### `computeFeesBps(params)`
 
 Protocol and creator fee rates in basis points. Uses tiered fees from `feeConfig` when present, otherwise the flat global defaults.

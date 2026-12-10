@@ -11,7 +11,13 @@ import {
   SellOverflowError,
   UnsupportedQuoteMintError,
 } from "./errors";
-import { computeFeesBps, getFee, ONE_BILLION_SUPPLY } from "./fees";
+import {
+  type Block0TradeContext,
+  computeFeesBps,
+  getBlock0TaxBps,
+  getFee,
+  ONE_BILLION_SUPPLY,
+} from "./fees";
 import { isLegacyQuoteMint } from "./pda";
 import type { BondingCurve, FeeConfig, Global, QuoteControl } from "./state";
 
@@ -334,6 +340,27 @@ export function newBondingCurve(
     initialVirtualQuoteReserves: virtualQuoteReserves,
     postCompleteBaseOut: new BN(0),
     postCompleteQuoteIn: new BN(0),
+    createdAtSlot: new BN(0),
+    taxExemptCreator: PublicKey.default,
+  };
+}
+
+/**
+ * A curve about to be created in the trade's own transaction is created in
+ * the slot the trade lands in, with the `creator` argument as its
+ * `tax_exempt_creator`. Without a trade context nothing can be taxed, so the
+ * curve is returned as is.
+ */
+function asCreatedFor(
+  bondingCurve: BondingCurve,
+  trade: Block0TradeContext | undefined,
+  creator: PublicKey | undefined,
+): BondingCurve {
+  if (trade == null) return bondingCurve;
+  return {
+    ...bondingCurve,
+    createdAtSlot: new BN(trade.slot.toString()),
+    taxExemptCreator: creator ?? trade.user,
   };
 }
 
@@ -411,6 +438,8 @@ export function getBuyTokenAmountFromSolAmount({
   quoteControl,
   creatorFeeBps,
   pumpQuote,
+  trade,
+  creator,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
@@ -425,6 +454,17 @@ export function getBuyTokenAmountFromSolAmount({
   creatorFeeBps?: BN;
   /** The pump coin a new curve is quoted in, when it is listed nowhere. */
   pumpQuote?: PumpQuoteCurve;
+  /**
+   * Slot and signer of the buy. Pass it so a buy in the coin's creation slot
+   * from a wallet other than the curve's `taxExemptCreator` is charged the
+   * block 0 tax, as the program charges it. Omitted: no tax is quoted.
+   */
+  trade?: Block0TradeContext;
+  /**
+   * The `creator` argument of the create, for a curve about to be created
+   * (`bondingCurve` null): its `tax_exempt_creator`. Defaults to `trade.user`.
+   */
+  creator?: PublicKey;
 }): BN {
   if (amount.eq(new BN(0))) {
     return new BN(0);
@@ -441,6 +481,7 @@ export function getBuyTokenAmountFromSolAmount({
       false,
       pumpQuote,
     );
+    bondingCurve = asCreatedFor(bondingCurve, trade, creator);
     mintSupply = global.tokenTotalSupply;
     isNewBondingCurve = true;
   }
@@ -462,11 +503,13 @@ export function getBuyTokenAmountFromSolAmount({
       creatorFeeBps: bondingCurve.creatorFeeBps,
     });
 
-  const totalFeeBasisPoints = protocolFeeBps.add(
-    isNewBondingCurve || !PublicKey.default.equals(bondingCurve.creator)
-      ? chargedCreatorFeeBps
-      : new BN(0),
-  );
+  const totalFeeBasisPoints = protocolFeeBps
+    .add(getBlock0TaxBps({ global, bondingCurve, trade }))
+    .add(
+      isNewBondingCurve || !PublicKey.default.equals(bondingCurve.creator)
+        ? chargedCreatorFeeBps
+        : new BN(0),
+    );
 
   const inputAmount = amount
     .subn(1)
@@ -503,6 +546,8 @@ export function getBuySolAmountFromTokenAmount({
   quoteControl,
   creatorFeeBps,
   pumpQuote,
+  trade,
+  creator,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
@@ -517,6 +562,17 @@ export function getBuySolAmountFromTokenAmount({
   creatorFeeBps?: BN;
   /** The pump coin a new curve is quoted in, when it is listed nowhere. */
   pumpQuote?: PumpQuoteCurve;
+  /**
+   * Slot and signer of the buy. Pass it so a buy in the coin's creation slot
+   * from a wallet other than the curve's `taxExemptCreator` is charged the
+   * block 0 tax, as the program charges it. Omitted: no tax is quoted.
+   */
+  trade?: Block0TradeContext;
+  /**
+   * The `creator` argument of the create, for a curve about to be created
+   * (`bondingCurve` null): its `tax_exempt_creator`. Defaults to `trade.user`.
+   */
+  creator?: PublicKey;
 }): BN {
   if (amount.eq(new BN(0))) {
     return new BN(0);
@@ -533,6 +589,7 @@ export function getBuySolAmountFromTokenAmount({
       false,
       pumpQuote,
     );
+    bondingCurve = asCreatedFor(bondingCurve, trade, creator);
     mintSupply = global.tokenTotalSupply;
     isNewBondingCurve = true;
   }
@@ -558,6 +615,7 @@ export function getBuySolAmountFromTokenAmount({
       bondingCurve,
       amount: solCost,
       isNewBondingCurve,
+      trade,
     }),
   );
 }
@@ -579,12 +637,18 @@ export function getSellSolAmountFromTokenAmount({
   mintSupply,
   bondingCurve,
   amount,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
   mintSupply: BN;
   bondingCurve: BondingCurve;
   amount: BN;
+  /**
+   * Slot and signer of the sale, so a sale in the coin's creation slot is
+   * charged the block 0 tax when owed. Omitted: no tax is quoted.
+   */
+  trade?: Block0TradeContext;
 }): BN {
   if (amount.eq(new BN(0))) {
     return new BN(0);
@@ -609,6 +673,7 @@ export function getSellSolAmountFromTokenAmount({
       bondingCurve,
       amount: solCost,
       isNewBondingCurve: false,
+      trade,
     }),
   );
 
@@ -638,12 +703,15 @@ export function getTokenAmountForTargetSol({
   mintSupply,
   bondingCurve,
   targetSol,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
   mintSupply: BN;
   bondingCurve: BondingCurve;
   targetSol: BN;
+  /** As in `getSellSolAmountFromTokenAmount`. */
+  trade?: Block0TradeContext;
 }): BN {
   if (targetSol.isZero()) return new BN(0);
 
@@ -658,6 +726,7 @@ export function getTokenAmountForTargetSol({
     mintSupply,
     bondingCurve,
     amount: upper,
+    trade,
   });
 
   // Target unreachable within a single safe sell — return the ceiling
@@ -674,6 +743,7 @@ export function getTokenAmountForTargetSol({
       mintSupply,
       bondingCurve,
       amount: mid,
+      trade,
     });
     if (solOut.gte(targetSol)) {
       hi = mid;
@@ -749,6 +819,7 @@ function v3Rates(
   feeConfig: FeeConfig,
   mintSupply: BN,
   bondingCurve: BondingCurve,
+  trade?: Block0TradeContext,
 ): V3Rates {
   const { protocolFeeBps, creatorFeeBps } = computeFeesBps({
     global,
@@ -760,7 +831,9 @@ function v3Rates(
     creatorFeeBps: bondingCurve.creatorFeeBps,
   });
   return {
-    protocolFeeBps,
+    protocolFeeBps: protocolFeeBps.add(
+      getBlock0TaxBps({ global, bondingCurve, trade }),
+    ),
     creatorFeeBps: bondingCurve.creator.equals(PublicKey.default)
       ? new BN(0)
       : creatorFeeBps,
@@ -833,6 +906,7 @@ export function getBuyV3QuoteAmountFromTokenAmount({
   bondingCurve,
   amount,
   curveBaseTokenBalance,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig;
@@ -840,6 +914,11 @@ export function getBuyV3QuoteAmountFromTokenAmount({
   bondingCurve: BondingCurve;
   amount: BN;
   curveBaseTokenBalance: BN;
+  /**
+   * Slot and signer of the buy, so a buy in the coin's creation slot is
+   * charged the block 0 tax when owed (on both legs). Omitted: no tax.
+   */
+  trade?: Block0TradeContext;
 }): BN {
   const remaining = bondingCurve.realTokenReserves;
   if (
@@ -849,7 +928,7 @@ export function getBuyV3QuoteAmountFromTokenAmount({
   ) {
     return new BN(0);
   }
-  const rates = v3Rates(global, feeConfig, mintSupply, bondingCurve);
+  const rates = v3Rates(global, feeConfig, mintSupply, bondingCurve, trade);
   const curveTokens = BN.min(amount, remaining);
   const curveNet = getBuySolAmountFromTokenAmountQuote({
     minAmount: curveTokens,
@@ -901,6 +980,7 @@ export function getBuyV3TokenAmountFromQuoteAmount({
   bondingCurve,
   amount,
   curveBaseTokenBalance,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig;
@@ -908,6 +988,11 @@ export function getBuyV3TokenAmountFromQuoteAmount({
   bondingCurve: BondingCurve;
   amount: BN;
   curveBaseTokenBalance: BN;
+  /**
+   * Slot and signer of the buy, so a buy in the coin's creation slot is
+   * charged the block 0 tax when owed (on both legs). Omitted: no tax.
+   */
+  trade?: Block0TradeContext;
 }): BN {
   if (
     amount.isZero() ||
@@ -916,7 +1001,7 @@ export function getBuyV3TokenAmountFromQuoteAmount({
   ) {
     return new BN(0);
   }
-  const rates = v3Rates(global, feeConfig, mintSupply, bondingCurve);
+  const rates = v3Rates(global, feeConfig, mintSupply, bondingCurve, trade);
   const net = v3ExactQuoteInNet(amount, rates);
   if (net.lten(1)) {
     return new BN(0);

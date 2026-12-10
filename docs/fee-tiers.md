@@ -165,6 +165,41 @@ const creatorFee = isNewBondingCurve || !PublicKey.default.equals(bondingCurve.c
 - **Tokens with a creator set** (`creator !== PublicKey.default`): charge creator fee
 - **Tokens with no creator**: no creator fee
 
+### Block 0 Tax
+
+A bonding curve trade that lands in the coin's creation slot pays an extra
+`Global.block0TaxBps` on top of the protocol fee rate, unless the signer is the
+curve's `taxExemptCreator` (the `creator` the coin was created with). Mainnet
+has charged 100 bps since slot 477516894. Curves created before the program
+upgrade read `createdAtSlot` 0 and are never taxed. See pump's
+[BLOCK0_TAX.md](https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md).
+
+The offline quote functions only know about the tax when given the trade's
+slot and signer:
+
+```typescript
+import BN from "bn.js";
+import { getBlock0TaxBps, getBuyTokenAmountFromSolAmount } from "@nirholas/pump-sdk";
+
+const [global, feeConfig, bondingCurve] = await Promise.all([
+  sdk.fetchGlobal(),
+  sdk.fetchFeeConfig(),
+  sdk.fetchBondingCurve(mint),
+]);
+const trade = { slot: await connection.getSlot("processed"), user: wallet.publicKey };
+const taxBps = getBlock0TaxBps({ global, bondingCurve, trade }); // 0 or global.block0TaxBps
+const tokens = getBuyTokenAmountFromSolAmount({
+  global, feeConfig, mintSupply: bondingCurve.tokenTotalSupply, bondingCurve,
+  amount: new BN(100_000_000), // 0.1 SOL
+  trade,
+});
+```
+
+Without `trade` no tax is quoted, so a non-exempt buy in the creation slot
+asks for more tokens than the program delivers and fails its slippage check.
+`OnlinePumpSdk` passes the context itself (`block0TradeContext`), reading the
+slot only when the tax could apply.
+
 ## Fee Recipients
 
 Protocol fees are sent to a randomly selected fee recipient. The SDK's buy/sell builders pick one from the on-chain `Global` config via `getFeeRecipient`:

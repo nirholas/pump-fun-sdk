@@ -30,6 +30,7 @@ describe("public API exports", () => {
 
   it("exports fee functions", () => {
     expect(typeof sdk.getFee).toBe("function");
+    expect(typeof sdk.getBlock0TaxBps).toBe("function");
     expect(typeof sdk.getFeeRecipient).toBe("function");
     expect(typeof sdk.computeFeesBps).toBe("function");
     expect(typeof sdk.calculateFeeTier).toBe("function");
@@ -67,7 +68,7 @@ describe("public API exports", () => {
     expect(typeof sdk.poolQuoteTerms).toBe("function");
     expect(typeof sdk.getPumpProgramError).toBe("function");
     expect(sdk.QUOTE_CONTROL_PDA).toBeDefined();
-    expect(sdk.BONDING_CURVE_SIZE).toBe(166);
+    expect(sdk.BONDING_CURVE_SIZE).toBe(206);
     expect(sdk.POOL_SIZE).toBe(287);
     expect(sdk.SweepFeeBucket.Creator).toBe(1);
   });

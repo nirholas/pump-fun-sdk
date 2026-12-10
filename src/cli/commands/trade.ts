@@ -127,6 +127,11 @@ async function runBuy(
         mintSupply: bondingCurve.tokenTotalSupply,
         bondingCurve,
         solAmount,
+        trade: await ctx.sdk.block0TradeContext(
+          global,
+          bondingCurve,
+          signer.publicKey,
+        ),
       });
 
   const instructions = await ctx.sdk.routedBuyInstructions({
@@ -224,6 +229,11 @@ async function runSell(
         mintSupply: bondingCurve.tokenTotalSupply,
         bondingCurve,
         tokenAmount: amount,
+        trade: await ctx.sdk.block0TradeContext(
+          global,
+          bondingCurve,
+          signer.publicKey,
+        ),
       });
 
   // `sellAllInstructions` also closes the ATA and reclaims its rent, which a
@@ -319,13 +329,23 @@ async function runCreate(ctx: CliContext, options: CreateOptions): Promise<void>
       ctx.sdk.fetchGlobal(),
       ctx.sdk.fetchFeeConfig(),
     ]);
-    const freshCurve = newBondingCurve(global);
+    // The buy lands in the create's own slot, so a signer other than
+    // `creator` (the curve's tax-exempt creator) pays Pump's block 0 tax.
+    const taxed =
+      !global.block0TaxBps.isZero() && !signer.publicKey.equals(creator);
+    const slot = taxed ? await ctx.connection.getSlot("processed") : 0;
+    const freshCurve = {
+      ...newBondingCurve(global),
+      createdAtSlot: new BN(slot),
+      taxExemptCreator: creator,
+    };
     expectedTokens = getBuyTokenAmountFromSolAmount({
       global,
       feeConfig,
       mintSupply: global.tokenTotalSupply,
       bondingCurve: freshCurve,
       amount: buyLamports,
+      trade: taxed ? { slot, user: signer.publicKey } : undefined,
     });
     await assertFunded(ctx, signer.publicKey, buyLamports);
     instructions = await PUMP_SDK.createV2AndBuyInstructions({

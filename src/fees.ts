@@ -57,8 +57,63 @@ export interface CalculatedFeesBps {
 }
 
 /**
- * Calculate the total fee (protocol + creator) for a given trade amount.
- * Used internally by buy/sell quote functions.
+ * When and by whom a bonding curve trade is sent, which decides whether it
+ * pays the block 0 tax.
+ */
+export interface Block0TradeContext {
+  /**
+   * The slot the trade is expected to land in. Pass the current slot: a trade
+   * lands in it or later, so the quote can only overstate the fee, which keeps
+   * a slippage bound derived from it on the safe side.
+   */
+  slot: BN | number | bigint;
+  /** The wallet that signs the trade (the program's `user`). */
+  user: PublicKey;
+}
+
+/**
+ * The block 0 tax rate a bonding curve trade pays, in basis points, to be
+ * added to the protocol fee rate. Mirrors the program: the tax applies when
+ * `Global::block0_tax_bps` is above 0, the trade lands in or before the
+ * curve's `created_at_slot`, and the signer is not the curve's
+ * `tax_exempt_creator`. A curve created before the upgrade stores slot 0 and
+ * never pays it. Returns 0 when `trade` is omitted.
+ *
+ * See https://github.com/pump-fun/pump-public-docs/blob/main/docs/BLOCK0_TAX.md
+ */
+export function getBlock0TaxBps({
+  global,
+  bondingCurve,
+  trade,
+}: {
+  global: Global;
+  bondingCurve: BondingCurve;
+  trade?: Block0TradeContext;
+}): BN {
+  const rate = global.block0TaxBps;
+  const createdAtSlot = bondingCurve.createdAtSlot;
+  if (
+    trade == null ||
+    rate == null ||
+    rate.isZero() ||
+    createdAtSlot == null ||
+    createdAtSlot.isZero()
+  ) {
+    return new BN(0);
+  }
+  if (new BN(trade.slot.toString()).gt(createdAtSlot)) {
+    return new BN(0);
+  }
+  if (trade.user.equals(bondingCurve.taxExemptCreator)) {
+    return new BN(0);
+  }
+  return rate;
+}
+
+/**
+ * Calculate the total fee (protocol + creator, plus the block 0 tax when
+ * `trade` says it is owed) for a given trade amount. Used internally by
+ * buy/sell quote functions.
  */
 export function getFee({
   global,
@@ -67,6 +122,7 @@ export function getFee({
   bondingCurve,
   amount,
   isNewBondingCurve,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
@@ -74,6 +130,8 @@ export function getFee({
   bondingCurve: BondingCurve;
   amount: BN;
   isNewBondingCurve: boolean;
+  /** Slot and signer of the trade, so the block 0 tax is charged when owed. */
+  trade?: Block0TradeContext;
 }): BN {
   const { virtualQuoteReserves, virtualTokenReserves, isMayhemMode } =
     bondingCurve;
@@ -87,7 +145,9 @@ export function getFee({
     creatorFeeBps: bondingCurve.creatorFeeBps,
   });
 
-  return fee(amount, protocolFeeBps).add(
+  const block0TaxBps = getBlock0TaxBps({ global, bondingCurve, trade });
+
+  return fee(amount, protocolFeeBps.add(block0TaxBps)).add(
     isNewBondingCurve || !PublicKey.default.equals(bondingCurve.creator)
       ? fee(amount, creatorFeeBps)
       : new BN(0),

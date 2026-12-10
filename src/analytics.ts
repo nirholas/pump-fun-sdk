@@ -18,7 +18,11 @@ import {
   getSellSolAmountFromTokenAmountQuote,
   bondingCurveMarketCap,
 } from "./bondingCurve";
-import { computeFeesBps, ONE_BILLION_SUPPLY } from "./fees";
+import {
+  type Block0TradeContext,
+  computeFeesBps,
+  ONE_BILLION_SUPPLY,
+} from "./fees";
 import type { BondingCurve, FeeConfig, Global } from "./state";
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -133,6 +137,7 @@ function isCurveRetired(bondingCurve: BondingCurve): boolean {
  * @param params.mintSupply - Current mint supply
  * @param params.bondingCurve - Current bonding curve state
  * @param params.solAmount  - SOL amount to spend (in lamports)
+ * @param params.trade      - Optional slot and signer, for Pump's block 0 tax
  * @returns Price impact details
  */
 export function calculateBuyPriceImpact({
@@ -141,12 +146,15 @@ export function calculateBuyPriceImpact({
   mintSupply,
   bondingCurve,
   solAmount,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
   mintSupply: BN;
   bondingCurve: BondingCurve;
   solAmount: BN;
+  /** The slot and signer of the trade, so Pump's block 0 tax is charged. */
+  trade?: Block0TradeContext;
 }): PriceImpactResult {
   const priceBefore = spotPrice(bondingCurve);
 
@@ -156,6 +164,7 @@ export function calculateBuyPriceImpact({
     mintSupply,
     bondingCurve,
     amount: solAmount,
+    trade,
   });
 
   // Simulate the reserves after the trade. Only the net cost of the tokens
@@ -201,6 +210,7 @@ export function calculateBuyPriceImpact({
  * @param params.mintSupply - Current mint supply
  * @param params.bondingCurve - Current bonding curve state
  * @param params.tokenAmount - Token amount to sell (raw units)
+ * @param params.trade      - Optional slot and signer, for Pump's block 0 tax
  * @returns Price impact details
  */
 export function calculateSellPriceImpact({
@@ -209,12 +219,15 @@ export function calculateSellPriceImpact({
   mintSupply,
   bondingCurve,
   tokenAmount,
+  trade,
 }: {
   global: Global;
   feeConfig: FeeConfig | null;
   mintSupply: BN;
   bondingCurve: BondingCurve;
   tokenAmount: BN;
+  /** The slot and signer of the trade, so Pump's block 0 tax is charged. */
+  trade?: Block0TradeContext;
 }): PriceImpactResult {
   const priceBefore = spotPrice(bondingCurve);
 
@@ -224,6 +237,7 @@ export function calculateSellPriceImpact({
     mintSupply,
     bondingCurve,
     amount: tokenAmount,
+    trade,
   });
 
   // Simulate the reserves after the trade. The curve pays out the gross

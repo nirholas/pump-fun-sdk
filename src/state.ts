@@ -84,6 +84,19 @@ export interface Global {
    * on a Global decoded from an account written before the field existed.
    */
   maxCurveDepth: number;
+  /**
+   * Lowest per-coin creator fee `create_v2` and the CTO flow accept while
+   * {@link Global.creatorFeeConfigurable} is on. Reads 0 on an account
+   * written before the field existed.
+   */
+  minConfigurableCreatorFeeBps: BN;
+  /**
+   * Block 0 tax rate in basis points: added to the protocol fee rate of a
+   * bonding curve trade that lands in the coin's creation slot from any wallet
+   * other than {@link BondingCurve.taxExemptCreator}. Reads 0 (no tax) on an
+   * account written before the field existed. See `getBlock0TaxBps`.
+   */
+  block0TaxBps: BN;
 }
 
 export interface BondingCurve {
@@ -138,6 +151,18 @@ export interface BondingCurve {
   postCompleteBaseOut: BN;
   /** Quote paid into the synthetic pool after the curve completed. */
   postCompleteQuoteIn: BN;
+  /**
+   * The slot the coin was created in. 0 on a curve created before the block 0
+   * tax upgrade (November 27, 2026); such a curve never pays the tax.
+   */
+  createdAtSlot: BN;
+  /**
+   * The one wallet that trades in the creation slot without the block 0 tax:
+   * the `creator` argument of `create` / `create_v2`. Set once and never
+   * changed, also not by a community takeover. The zero key on a curve
+   * created before the upgrade.
+   */
+  taxExemptCreator: PublicKey;
 }
 
 /** A mint `QuoteControl` admits as a curve quote, with its starting reserves. */

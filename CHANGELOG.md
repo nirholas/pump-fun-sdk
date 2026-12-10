@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Quotes left out pump's block 0 tax. A bonding curve trade in the coin's
+  creation slot from any wallet other than the curve's `tax_exempt_creator`
+  pays `Global::block0_tax_bps` (100 bps on mainnet since slot 477516894) on
+  top of the protocol fee, so `getBuyTokenAmountFromSolAmount` asked for more
+  tokens than the program delivers and the buy failed its slippage check. The
+  quote functions, `getFee` and the price impact helpers take an optional
+  `trade` (`{ slot, user }`) and charge the tax through the new
+  `getBlock0TaxBps`; `OnlinePumpSdk` and the CLI pass it automatically. The
+  IDL is synced with pump-public-docs, `Global` gains `block0TaxBps` and
+  `minConfigurableCreatorFeeBps`, `BondingCurve` gains `createdAtSlot` and
+  `taxExemptCreator`, and `BONDING_CURVE_SIZE` / `GLOBAL_SIZE` are now 206 /
+  1104. Reported by @loopholetape in #34.
 - CLI: `pump quote buy` and `pump quote sell` priced a graduated token from
   its retired bonding curve and reported zero tokens or zero SOL out. They now
   quote the PumpAMM pool the trade fills against, and the JSON output carries
