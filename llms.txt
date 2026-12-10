@@ -1,168 +1,58 @@
 # Pump SDK
 
-> Unofficial community PumpFun SDK for creating, buying, and selling tokens on the Solana blockchain. Bonding curve pricing, AMM migration, tiered fees, creator fee sharing, token incentives, and vanity address generation.
+> Pump SDK (`@nirholas/pump-sdk`) is an unofficial community TypeScript SDK and `pump` command line tool for the Pump protocol on Solana. It builds instructions for token creation, bonding curve trading, PumpAMM pools, tiered fees, creator fee sharing and volume rewards. A separate MCP server (`pump-fun-mcp`) exposes the SDK to AI agents.
 
-## Critical Security Notice
+Key facts:
 
-This toolkit uses ONLY official Solana Labs libraries:
-- Rust: solana-sdk (https://github.com/solana-labs/solana)
-- TypeScript: @solana/web3.js (https://github.com/solana-labs/solana-web3.js)
-- Shell: solana-keygen CLI
+- Install with `npm install @nirholas/pump-sdk`. Node.js `^22.20.0` or `>=24.5.0`.
+- `PumpSdk` (and the `PUMP_SDK` singleton) builds `TransactionInstruction[]` offline, with no RPC connection. `OnlinePumpSdk` wraps a `Connection` and adds account fetchers and builders that fetch what they need.
+- The library never signs or sends a transaction. The `pump` CLI simulates every trade, prints what it will do and waits for a yes before it sends anything.
+- Token and lamport amounts are `BN` (bn.js), never `number`. Bonding curve builders take `slippage` as a percent (`5` means 5%).
+- Use `createV2Instruction`; `createInstruction` is deprecated.
+- Programs: Pump `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P`, PumpAMM `pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA`, PumpFees `pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ`.
+- No API key and no hosted service. Reads need only a Solana RPC endpoint.
+- License: proprietary, see the LICENSE file in the repository. Not an official pump.fun product.
 
-NO third-party cryptographic code is used. All key generation uses Ed25519 from official packages.
+## Start here
 
-## Quick Reference
+- [Getting started](https://sdk.pumpk.it/docs/getting-started.md): install, first offline instruction, first live read
+- [API reference](https://sdk.pumpk.it/docs/api-reference.md): every exported class, function, type and constant
+- [The pump CLI](https://sdk.pumpk.it/docs/cli.md): curve, quote, buy, sell, create, vanity, fees, watch, events, pda, doctor
+- [Examples](https://sdk.pumpk.it/docs/examples.md): 51 runnable examples, 15 with walkthroughs
+- [FAQ](https://sdk.pumpk.it/docs/faq.md)
 
-### SDK Usage
-```typescript
-import { Connection, PublicKey } from "@solana/web3.js";
-import { OnlinePumpSdk, PUMP_SDK, getBuyTokenAmountFromSolAmount } from "@nirholas/pump-sdk";
-import BN from "bn.js";
+## Concepts
 
-// Offline SDK singleton (instruction builder only)
-const offlineSdk = PUMP_SDK;
+- [Architecture](https://sdk.pumpk.it/docs/architecture.md): offline and online SDK, the programs, PDAs, the fee system
+- [Bonding curve math](https://sdk.pumpk.it/docs/bonding-curve-math.md): constant-product pricing, quotes, price impact
+- [AMM trading](https://sdk.pumpk.it/docs/amm-trading.md): graduated PumpAMM pools, swaps, liquidity
+- [Fee tiers](https://sdk.pumpk.it/docs/fee-tiers.md): protocol and creator fees by market cap
+- [Fee sharing](https://sdk.pumpk.it/docs/fee-sharing.md): split creator fees among up to 10 shareholders
+- [Social fees](https://sdk.pumpk.it/docs/social-fees.md): platform-based fee collection
+- [Token incentives](https://sdk.pumpk.it/docs/token-incentives.md): volume-based rewards
+- [Mayhem mode](https://sdk.pumpk.it/docs/mayhem-mode.md) and [cashback](https://sdk.pumpk.it/docs/cashback.md)
+- [Events reference](https://sdk.pumpk.it/docs/events-reference.md): decoding Pump events
 
-// Online SDK (fetches on-chain state)
-const connection = new Connection("https://api.devnet.solana.com", "confirmed");
-const sdk = new OnlinePumpSdk(connection);
+## Operations
 
-// Create token
-const ix = await PUMP_SDK.createV2Instruction({ mint, name, symbol, uri, creator, user, mayhemMode: false });
+- [Errors](https://sdk.pumpk.it/docs/errors.md) and [troubleshooting](https://sdk.pumpk.it/docs/TROUBLESHOOTING.md)
+- [RPC best practices](https://sdk.pumpk.it/docs/rpc-best-practices.md)
+- [Security](https://sdk.pumpk.it/docs/security.md) and [migrating between major versions](https://sdk.pumpk.it/docs/MIGRATION.md)
 
-// Buy tokens
-const global = await sdk.fetchGlobal();
-const feeConfig = await sdk.fetchFeeConfig();
-const { bondingCurve, bondingCurveAccountInfo, associatedUserAccountInfo } = await sdk.fetchBuyState(mint, user);
-const ixs = await PUMP_SDK.buyInstructions({
-  global, bondingCurveAccountInfo, bondingCurve, associatedUserAccountInfo,
-  mint, user, solAmount, amount, slippage: 1, tokenProgram: TOKEN_PROGRAM_ID,
-});
-```
+## MCP server
 
-### On-Chain Programs
+- [pump-fun-mcp](https://github.com/nirholas/pump-fun-sdk/tree/main/mcp-server): Model Context Protocol server with 67 tools, 3 resources and 5 prompts for quotes, trades, fees, AMM and wallets. Run with `npx -y pump-fun-mcp`. Registry name `io.github.nirholas/pump-fun-sdk`.
+- [MCP server tutorial](https://sdk.pumpk.it/tutorials/20-mcp-server-ai-agents.md)
 
-| Program | ID | Purpose |
-|---------|-----|---------|
-| Pump | `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P` | Bonding curve |
-| PumpAMM | `pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA` | AMM pools |
-| PumpFees | `pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ` | Fee sharing |
+## Source and packages
 
-### Rust Key Generation
-```rust
-use solana_sdk::signer::keypair::Keypair;
-use solana_sdk::signature::Signer;
+- [GitHub repository](https://github.com/nirholas/pump-fun-sdk)
+- [npm: @nirholas/pump-sdk](https://www.npmjs.com/package/@nirholas/pump-sdk)
+- [npm: pump-fun-mcp](https://www.npmjs.com/package/pump-fun-mcp)
+- [AGENTS.md](https://github.com/nirholas/pump-fun-sdk/blob/main/AGENTS.md): build, test and layout notes for coding agents
 
-let keypair = Keypair::new();
-let address = keypair.pubkey().to_string(); // Base58 address
-let secret = keypair.to_bytes(); // 64 bytes: [seed(32) | pubkey(32)]
-```
+## Optional
 
-### TypeScript Key Generation
-```typescript
-import { Keypair } from '@solana/web3.js';
-
-const keypair = Keypair.generate();
-const address = keypair.publicKey.toBase58();
-const secret = keypair.secretKey; // Uint8Array(64)
-```
-
-### Solana CLI Format
-Keypairs are stored as JSON arrays of 64 bytes:
-```json
-[174,47,154,16,202,193,206,113,199,190,53,133,169,175,31,56,...]
-```
-- Bytes 0-31: Ed25519 secret key seed
-- Bytes 32-63: Public key
-
-## Vanity Address Generation
-
-Solana addresses use Base58 (58 characters: 1-9, A-Z excluding O, a-z excluding l).
-
-Difficulty estimates:
-- 1 char: 1 in 58 (instant)
-- 2 chars: 1 in 3,364 (<1 sec)
-- 3 chars: 1 in 195,112 (~2 sec)
-- 4 chars: 1 in 11,316,496 (~2 min)
-- 5 chars: 1 in 656,356,768 (~2 hours)
-- 6 chars: 1 in 38+ billion (~4 days)
-
-## Project Structure
-
-- src/ - Core SDK (instruction builders, bonding curve math, analytics, social fees, PDAs, state, events)
-- rust/ - High-performance Rust vanity address generator (solana-sdk + rayon)
-- typescript/ - TypeScript vanity address generator (@solana/web3.js)
-- mcp-server/ - Model Context Protocol server for AI agents (67 tools, 3 resource URIs, 5 prompts)
-- telegram-bot/ - PumpFun activity monitor (13 commands — fee claims, CTO, whale, graduation, pricing, quotes)
-- channel-bot/ - Broadcast-only Telegram feed (GitHub social fee claims, graduations, fake-claim detection)
-- claim-bot/ - Fee claim tracker by token CA or X handle
-- outsiders-bot/ - Call leaderboard bot (PNL cards, win rate, multi-chain)
-- swarm-bot/ - AI multi-strategy trading bot
-- swarm/ - Bot fleet orchestrator (admin dashboard, event bus, REST API)
-- dashboard/ - Unified control panel for all bots
-- pumpkit/ - Monorepo with 6 packages (core, channel, claim, monitor, tracker, web)
-- websocket-server/ - WebSocket relay (PumpFun API to browser clients, deployed on Railway)
-- x402/ - x402 payment protocol (HTTP 402 USDC micropayments)
-- lair-tg/ - Unified Telegram bot platform for DeFi intelligence
-- live/ - Standalone dashboards (token launches, trades, vanity generator)
-- website/ - PumpOS web desktop (169+ Pump-Store apps)
-- site/ - Documentation site
-- pumpfun-site/ - Landing pages (create, profile, token)
-- packages/defi-agents/ - AI agent definitions library
-- packages/plugin.delivery/ - OpenAPI-compatible plugin SDK and gateway
-- tutorials/ - 43 hands-on tutorial guides
-- scripts/ - Production Bash wrappers (vanity generation, verification, site tools)
-- tools/ - Audit and verification utilities
-- tests/ - Integration, fuzz, stress, benchmark, and CLI tests
-- docs/ - Full documentation including official Pump protocol specs
-- website/ - PumpOS web desktop with 169 Pump-Store apps
-- packages/ - Companion packages (DeFi agents, plugin delivery)
-- packages/defi-agents/ - 43 production-ready AI agent definitions
-- packages/plugin.delivery/ - AI plugin index for SperaxOS
-- security/ - Security audits and checklists
-- skills/ - Agent skill documents
-- prompts/ - Agent prompt templates
-- .github/skills/ - 28 agent skill documents
-- .well-known/ - AI plugin, agent config, skills registry
-
-## Important Files
-
-- src/sdk.ts - PumpSdk class (offline instruction builders + social fee PDAs)
-- src/onlineSdk.ts - OnlinePumpSdk class (RPC fetchers + fetchSocialFeePda)
-- src/bondingCurve.ts - AMM pricing math
-- src/analytics.ts - Price impact, graduation progress, token price, bonding curve summary
-- src/fees.ts - Tiered fee calculations
-- src/tokenIncentives.ts - Volume-based reward math
-- src/pda.ts - Program Derived Addresses (incl. socialFeePda)
-- src/state.ts - On-chain state interfaces + event types (30+ events)
-- rust/src/generator.rs - Rust vanity generation engine
-- typescript/src/lib/generator.ts - TS vanity generation engine
-- telegram-bot/src/api/server.ts - REST API with auth, rate limiting, SSE, webhooks
-- telegram-bot/src/pump-event-monitor.ts - PumpEventMonitor (graduation, whale, fee events)
-- websocket-server/src/server.ts - WebSocket relay server
-- websocket-server/src/solana-monitor.ts - PumpFun API monitor
-
-## Security Features
-
-1. Memory zeroization (zeroize crate)
-2. File permissions 0600
-3. RNG quality verification
-4. No network calls (fully offline key generation)
-5. Auditable open source code
-6. Official Solana Labs crypto only
-
-## Agent Resources
-
-- .well-known/skills.json - Skills registry (28 skills)
-- .well-known/agent.json - Agent capabilities
-- .well-known/ai-plugin.json - AI plugin manifest
-- AGENTS.md, CLAUDE.md, GEMINI.md, COPILOT.md - Agent-specific instructions
-- llms-full.txt - Comprehensive LLM context
-
-## Links
-
-- Repository: https://github.com/nirholas/pump-fun-sdk
-- npm: https://www.npmjs.com/package/@nirholas/pump-sdk
-- Author: https://github.com/nirholas
-- Full documentation: https://raw.githubusercontent.com/nirholas/pump-fun-sdk/main/llms-full.txt
-
-
+- [Full context for LLMs](https://sdk.pumpk.it/llms-full.txt): API surface, CLI, MCP server and repository layout in one file
+- [Tutorials](https://sdk.pumpk.it/tutorials/01-create-token.md): 45 step-by-step guides
+- [Live tools](https://sdk.pumpk.it/live/): token launch feed, trades, vanity address generator, launchpad
