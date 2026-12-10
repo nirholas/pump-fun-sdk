@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Pump SDK: TypeScript SDK for the Pump protocol on Solana">
+  <rect width="1200" height="630" fill="#050505"/>
+  <rect x="40" y="40" width="1120" height="550" rx="24" fill="none" stroke="#1f1f1f" stroke-width="2"/>
+  <rect x="80" y="84" width="72" height="72" rx="16" fill="none" stroke="#333333" stroke-width="2"/>
+  <path d="M100 138 L116 102 L132 138 L116 128 Z" fill="#ffffff"/>
+  <text x="176" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="44" font-weight="700" fill="#ffffff">pump<tspan fill="#00ff88">sdk</tspan></text>
+  <text x="80" y="290" font-family="DejaVu Sans, Arial, sans-serif" font-size="76" font-weight="700" fill="#ffffff">Pump SDK</text>
+  <text x="80" y="362" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" fill="#d4d4d4">TypeScript SDK and CLI for the Pump</text>
+  <text x="80" y="408" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" fill="#d4d4d4">protocol on Solana</text>
+  <text x="80" y="466" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#8a8a8a">Bonding curves, AMM pools, fee sharing, volume rewards</text>
+  <rect x="80" y="506" width="560" height="56" rx="12" fill="#0e0e0e" stroke="#2a2a2a" stroke-width="2"/>
+  <text x="104" y="543" font-family="DejaVu Sans Mono, Courier New, monospace" font-size="26" fill="#00ff88">npm install @nirholas/pump-sdk</text>
+  <text x="1120" y="543" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" fill="#8a8a8a">sdk.pumpk.it</text>
+</svg>

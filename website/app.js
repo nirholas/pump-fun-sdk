@@ -330,10 +330,14 @@ function setDocumentMeta(title, description) {
   document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]')
     .forEach((el) => el.setAttribute('content', document.title));
 
+  // The hash router serves every route from one URL, so the canonical is that
+  // URL without the fragment. A canonical carrying "#docs/..." is a different
+  // string on every route and tells a crawler nothing.
+  const pageUrl = window.location.origin + window.location.pathname;
   const canonical = document.querySelector('link[rel="canonical"]');
-  if (canonical) canonical.setAttribute('href', window.location.href);
+  if (canonical) canonical.setAttribute('href', pageUrl);
   const ogUrl = document.querySelector('meta[property="og:url"]');
-  if (ogUrl) ogUrl.setAttribute('content', window.location.href);
+  if (ogUrl) ogUrl.setAttribute('content', pageUrl);
 }
 
 const PAGE_META = {

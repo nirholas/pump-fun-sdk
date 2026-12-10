@@ -19,8 +19,8 @@
       "file": "amm-trading.md",
       "title": "AMM Trading Guide",
       "summary": "Buy, sell, deposit, and withdraw on graduated PumpAMM pools, with both low-level instruction builders and one-call online wrappers.",
-      "words": 1325,
-      "minutes": 6
+      "words": 2166,
+      "minutes": 10
     },
     {
       "file": "analytics.md",
@@ -33,14 +33,14 @@
       "file": "api-reference.md",
       "title": "API Reference",
       "summary": "Complete reference for the public classes, functions, types, and constants exported by @nirholas/pump-sdk, grouped by module.",
-      "words": 5047,
-      "minutes": 23
+      "words": 8500,
+      "minutes": 39
     },
     {
       "file": "architecture.md",
       "title": "Architecture",
       "summary": "How the SDK is organized: the offline/online split, the four on-chain programs, PDA derivation, the fee system, and the companion components in this repository.",
-      "words": 1789,
+      "words": 1815,
       "minutes": 8
     },
     {
@@ -54,8 +54,8 @@
       "file": "bonding-curve-math.md",
       "title": "Bonding Curve Math",
       "summary": "How the Pump protocol prices tokens with a constant-product bonding curve, and the SDK functions that mirror the on-chain math exactly.",
-      "words": 1155,
-      "minutes": 5
+      "words": 1946,
+      "minutes": 9
     },
     {
       "file": "cashback.md",
@@ -66,10 +66,10 @@
     },
     {
       "file": "channel-bot-architecture.md",
-      "title": "Channel Bot Architecture",
-      "summary": "Deep dive into the @pumpfunclaims channel bot — how it detects on-chain events, tracks claims, and formats messages.",
-      "words": 997,
-      "minutes": 5
+      "title": "GitHub Claims feed architecture",
+      "summary": "The product is Pump.fun GitHub Claims: first-time",
+      "words": 541,
+      "minutes": 2
     },
     {
       "file": "cli-guide.md",
@@ -82,8 +82,8 @@
       "file": "cli.md",
       "title": "The pump CLI",
       "summary": "Inspect, trade, and launch Pump tokens from your terminal. Ships with @nirholas/pump-sdk, needs no wallet for reads, and every command speaks --json.",
-      "words": 2298,
-      "minutes": 10
+      "words": 2392,
+      "minutes": 11
     },
     {
       "file": "defi-agents.md",
@@ -103,8 +103,8 @@
       "file": "development.md",
       "title": "Development Guide",
       "summary": "How to set up, build, test, and extend the Pump SDK.",
-      "words": 1178,
-      "minutes": 5
+      "words": 1616,
+      "minutes": 7
     },
     {
       "file": "ecosystem.md",
@@ -123,9 +123,9 @@
     {
       "file": "errors.md",
       "title": "Error Reference",
-      "summary": "Every custom error class the SDK throws, what causes it, and how to recover, plus the common on-chain Anchor errors.",
-      "words": 782,
-      "minutes": 4
+      "summary": "Every custom error class the SDK throws, what causes it, and how to recover, plus the common on-chain Anchor errors and getPumpProgramError for resolving any program error code.",
+      "words": 1482,
+      "minutes": 7
     },
     {
       "file": "events-reference.md",
@@ -137,8 +137,8 @@
     {
       "file": "examples.md",
       "title": "Runnable Examples",
-      "summary": "Fifty tested, runnable examples covering the full SDK surface, from your first createV2 instruction to AMM liquidity, fee sharing, and live WebSocket trade feeds.",
-      "words": 1018,
+      "summary": "Fifty-one tested, runnable examples covering the full SDK surface, from your first createV2 instruction to AMM liquidity, holder rewards, fee sharing, and live WebSocket trade feeds.",
+      "words": 1039,
       "minutes": 5
     },
     {
@@ -152,8 +152,8 @@
       "file": "fee-sharing.md",
       "title": "Fee Sharing Guide",
       "summary": "Set up and manage creator fee distribution among up to 10 shareholders, from config creation through distribution and authority management.",
-      "words": 980,
-      "minutes": 4
+      "words": 1202,
+      "minutes": 5
     },
     {
       "file": "fee-tiers.md",
@@ -168,6 +168,13 @@
       "summary": "Install the SDK, build your first Pump instruction offline, then read live protocol state from mainnet, all in under five minutes.",
       "words": 816,
       "minutes": 4
+    },
+    {
+      "file": "github-claims-product.md",
+      "title": "Pump.fun GitHub Claims",
+      "summary": "traders discover when a developer starts collecting trading-fee rewards, with",
+      "words": 1439,
+      "minutes": 7
     },
     {
       "file": "glossary.md",
@@ -217,6 +224,13 @@
       "summary": "User guide and developer reference for the PumpOS web desktop environment.",
       "words": 953,
       "minutes": 4
+    },
+    {
+      "file": "repo-growth-audit.md",
+      "title": "Repository growth audit",
+      "summary": "This audit compares the repo against the leading pump.fun and Solana SDK repositories on",
+      "words": 2080,
+      "minutes": 9
     },
     {
       "file": "roadmap.md",
@@ -285,8 +299,8 @@
       "file": "TROUBLESHOOTING.md",
       "title": "Troubleshooting",
       "summary": "Common issues and their solutions. Can't find your answer? Open a discussion.",
-      "words": 1632,
-      "minutes": 7
+      "words": 1795,
+      "minutes": 8
     },
     {
       "file": "vision.md",
@@ -309,7 +323,7 @@
       "file": "02-buy-tokens.md",
       "title": "Tutorial 2: Buy Tokens from the Bonding Curve",
       "summary": "Purchase tokens using SOL through the Pump bonding curve.",
-      "words": 714,
+      "words": 722,
       "minutes": 3,
       "number": 2
     },
@@ -317,7 +331,7 @@
       "file": "03-sell-tokens.md",
       "title": "Tutorial 3: Sell Tokens Back to the Bonding Curve",
       "summary": "Convert your tokens back to SOL through the bonding curve.",
-      "words": 707,
+      "words": 712,
       "minutes": 3,
       "number": 3
     },
@@ -325,8 +339,8 @@
       "file": "04-create-and-buy.md",
       "title": "Tutorial 4: Create and Buy in One Transaction",
       "summary": "Launch a token and make the first purchase atomically — no frontrunning.",
-      "words": 738,
-      "minutes": 3,
+      "words": 788,
+      "minutes": 4,
       "number": 4
     },
     {
@@ -349,7 +363,7 @@
       "file": "07-fee-sharing.md",
       "title": "Tutorial 7: Set Up Creator Fee Sharing",
       "summary": "Split creator fees among multiple shareholders — teams, DAOs, or communities.",
-      "words": 823,
+      "words": 783,
       "minutes": 4,
       "number": 7
     },
@@ -365,7 +379,7 @@
       "file": "09-fee-system.md",
       "title": "Tutorial 9: Understanding the Fee System",
       "summary": "How Pump's tiered fee system works and how to calculate fees off-chain.",
-      "words": 533,
+      "words": 528,
       "minutes": 2,
       "number": 9
     },
@@ -381,7 +395,7 @@
       "file": "11-trading-bot.md",
       "title": "Tutorial 11: Building a Trading Bot",
       "summary": "Build a bot that monitors Pump tokens and executes trades based on bonding curve conditions.",
-      "words": 1128,
+      "words": 1132,
       "minutes": 5,
       "number": 11
     },
@@ -389,7 +403,7 @@
       "file": "12-offline-vs-online.md",
       "title": "Tutorial 12: Offline SDK vs Online SDK",
       "summary": "When to use PumpSdk (offline) vs OnlinePumpSdk (online) and why the architecture matters.",
-      "words": 465,
+      "words": 466,
       "minutes": 2,
       "number": 12
     },
@@ -645,7 +659,7 @@
       "file": "44-complete-swap-build.md",
       "title": "Tutorial 44: Complete Swap Build — Buy & Sell from Scratch",
       "summary": "A single, working end-to-end script you can copy, fund, and run. Covers every step: fetching state, computing quotes with slippage, building instructions, sending the transaction, and, critically, handling the intermitte",
-      "words": 1553,
+      "words": 1595,
       "minutes": 7,
       "number": 44
     },
@@ -671,7 +685,7 @@
       "number": 2,
       "title": "Create and Buy in One Transaction",
       "category": "Token Lifecycle",
-      "summary": "Builds the four-instruction bundle that launches a token AND makes the creator's first buy atomically: createV2, extend the curve account, create the buyer's token account, then buy. The dev-buy quote is pure math on a b"
+      "summary": "Builds the three-instruction bundle that launches a token AND makes the creator's first buy atomically: createV2, create the buyer's token account, then buy. The dev-buy quote is pure math on a brand-new curve, so you kn"
     },
     {
       "file": "03-buy-tokens.ts",
@@ -1008,6 +1022,13 @@
       "title": "Vanity Mints",
       "category": "AMM & Advanced",
       "summary": "Grinds keypairs until one lands a chosen suffix, on a bounded attempt budget so the run finishes in seconds, then feeds the winner straight into createV2Instruction. Shows how the cost of a pattern scales, and how the SD"
+    },
+    {
+      "file": "51-holder-reward-launch.ts",
+      "number": 51,
+      "title": "Holder-Reward Launch",
+      "category": "",
+      "summary": "Builds a Pump SDK 2.0 holder-reward launch entirely offline, proves the protocol-derived holder PDA is used for the first buy's creator vault, and prints the accounts an app can show before asking a wallet to sign."
     }
   ],
   "exampleTutorials": [
@@ -1133,11 +1154,11 @@
     }
   ],
   "stats": {
-    "docs": 42,
+    "docs": 44,
     "tutorials": 45,
-    "examples": 50,
+    "examples": 51,
     "mcpTools": 67,
-    "mcpResources": 4,
+    "mcpResources": 3,
     "mcpPrompts": 5,
     "programs": 4
   }

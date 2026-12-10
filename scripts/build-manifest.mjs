@@ -87,6 +87,14 @@ function countRegistry(relativePath, exportName) {
   return (registry.match(/^\s{2}\{\s*$/gm) || []).length;
 }
 
+// The resources a client sees are the ones the live handler lists: the static
+// URIs plus the URI templates in handlers/resources.ts. resources/index.ts
+// keeps a second, unlisted registry, so counting its arrays overstates them.
+function countServedResources() {
+  const src = readFileSync(join(root, 'mcp-server', 'src', 'handlers', 'resources.ts'), 'utf8');
+  return (src.match(/^\s+(?:uri|uriTemplate):/gm) || []).length;
+}
+
 function countPrograms() {
   const src = readFileSync(join(root, 'src', 'programIds.ts'), 'utf8');
   return new Set(src.match(/export const [A-Z_]*PROGRAM_ID\b/g) || []).size;
@@ -139,7 +147,7 @@ const manifest = {
     tutorials: tutorials.length,
     examples: examples.length,
     mcpTools: countRegistry(['mcp-server', 'src', 'tools', 'index.ts'], 'ALL_TOOLS'),
-    mcpResources: countRegistry(['mcp-server', 'src', 'resources', 'index.ts'], 'RESOURCES'),
+    mcpResources: countServedResources(),
     mcpPrompts: countRegistry(['mcp-server', 'src', 'prompts', 'index.ts'], 'PROMPT_DEFINITIONS'),
     programs: countPrograms(),
   },

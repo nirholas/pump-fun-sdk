@@ -8,7 +8,7 @@
   "routes": [{ "pattern": "sdk.pumpk.it", "custom_domain": true }],
   "assets": {
     "directory": "./dist-site",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   }
 }
