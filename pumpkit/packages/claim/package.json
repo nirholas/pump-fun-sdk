@@ -4,7 +4,7 @@
   "description": "PumpFun Fee Claim Tracker Bot — monitors fee claims and notifies users when tracked tokens or X accounts claim fees",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

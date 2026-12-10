@@ -1,5 +1,5 @@
 # ── Build stage ────────────────────────────────────────────────────────────────
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 # Native deps for better-sqlite3 and canvas
 RUN apk add --no-cache python3 make g++ cairo-dev pango-dev jpeg-dev giflib-dev librsvg-dev
@@ -14,7 +14,7 @@ COPY src/ src/
 RUN npm run build
 
 # ── Production stage ──────────────────────────────────────────────────────────
-FROM node:20-alpine
+FROM node:24-alpine
 
 LABEL org.opencontainers.image.title="PumpKit Tracker Bot"
 LABEL org.opencontainers.image.description="Telegram call-tracking bot with leaderboards and PNL cards"

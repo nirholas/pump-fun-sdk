@@ -4,7 +4,7 @@
   "description": "PumpFun read-only Telegram channel feed \u2014 broadcasts token launches, graduations, whale trades, fee claims and distributions",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

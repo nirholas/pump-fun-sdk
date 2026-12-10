@@ -4,7 +4,7 @@
   "description": "PumpFun all-claims Telegram channel feed — broadcasts every fee claim, with instant posts for large claims and periodic digests for the rest",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

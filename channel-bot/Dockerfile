@@ -1,5 +1,5 @@
 # ── Build stage ────────────────────────────────────────────────────────────────
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ COPY src/ src/
 RUN npm run build
 
 # ── Production stage ──────────────────────────────────────────────────────────
-FROM node:20-alpine
+FROM node:24-alpine
 
 LABEL org.opencontainers.image.title="PumpFun Channel Feed Bot"
 LABEL org.opencontainers.image.description="Read-only Telegram channel feed for PumpFun activity"

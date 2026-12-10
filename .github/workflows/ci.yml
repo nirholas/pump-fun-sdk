@@ -50,7 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,7 +61,7 @@ jobs:
       - run: npm run test:coverage
       - run: npm run test:examples
       - name: Upload coverage
-        if: always() && matrix.node == 20
+        if: always() && matrix.node == 24
         uses: actions/upload-artifact@v4
         with:
           name: coverage

@@ -5,7 +5,7 @@
   "description": "Lair — unified Telegram bot platform for DeFi intelligence",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "scripts": {
     "dev": "tsx watch src/index.ts",

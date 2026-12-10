@@ -1,5 +1,5 @@
 # ── Build stage ────────────────────────────────────────────────────────────────
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ COPY src/ src/
 RUN npm run build
 
 # ── Production stage ──────────────────────────────────────────────────────────
-FROM node:20-alpine
+FROM node:24-alpine
 
 LABEL org.opencontainers.image.title="PumpFun All-Claims Feed Bot"
 LABEL org.opencontainers.image.description="Telegram channel feed broadcasting every PumpFun fee claim, with instant posts for large claims and periodic digests for the rest"
