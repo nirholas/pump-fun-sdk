@@ -35,7 +35,12 @@ jobs:
       - run: npm run build
       - run: npm run test:coverage
       - run: npm run check:package
-      - run: npx semantic-release
+      # semantic-release is fetched here instead of being a devDependency: its
+      # @semantic-release/npm plugin bundles a full npm whose tar (<8.0.0, ESM-only
+      # fix that no npm release ships yet) would otherwise land in every developer
+      # and CI install. semantic-release loads its bundled plugins from its own
+      # install, and the "release" block in package.json still configures them.
+      - run: npx --yes semantic-release@25.0.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
