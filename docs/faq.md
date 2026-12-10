@@ -8,15 +8,15 @@
 
 ### What is pump-fun-sdk?
 
-The official community PumpFun SDK for the [Pump](https://pump.fun) protocol on Solana. It lets you create tokens, trade on bonding curves and graduated AMM pools, collect creator fees, distribute fees to shareholders, and earn volume-based rewards, all programmatically.
+An unofficial, community-built SDK for the [Pump](https://pump.fun) protocol on Solana. It lets you create tokens, trade on bonding curves and graduated AMM pools, collect creator fees, distribute fees to shareholders, and earn volume-based rewards, all programmatically.
 
 ### Is this the official PumpFun SDK?
 
-This is the official community PumpFun SDK. It is published as `@nirholas/pump-sdk` on npm. It was reverse-engineered from the on-chain PumpFun programs and provides the same functionality as the protocol interface. The IDLs (Interface Definition Languages) were extracted directly from the deployed Solana programs.
+No. It is an unofficial community SDK and is not made, endorsed or supported by pump.fun. It is published as `@nirholas/pump-sdk` on npm. It was reverse-engineered from the on-chain PumpFun programs and provides the same functionality as the protocol interface. The IDLs (Interface Definition Languages) were extracted directly from the deployed Solana programs.
 
 ### Is it free to use?
 
-Yes. pump-fun-sdk is open-source under the [MIT License](../LICENSE). Use it for personal projects, commercial products, bots, agents, anything.
+It costs nothing to install and needs no account or API key, but it is not open source. The code is proprietary, all rights reserved: read the [LICENSE](../LICENSE) and [NOTICE](../NOTICE) before using it in a product.
 
 ### What languages are supported?
 
@@ -52,7 +52,7 @@ bun add @nirholas/pump-sdk
 
 ### What Node.js version do I need?
 
-Node.js 18 or later. We recommend the latest LTS.
+Node.js `^22.20.0` or `>=24.5.0`, as set in the `engines` field of `package.json`.
 
 ### Does it work in the browser?
 

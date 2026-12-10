@@ -34,7 +34,7 @@ Or run it without installing anything:
 npx -p @nirholas/pump-sdk pump curve <mint>
 ```
 
-Requirements: Node.js 18 or later. Nothing else. No wallet, no API key, no account.
+Requirements: Node.js `^22.20.0` or `>=24.5.0`. Nothing else. No wallet, no API key, no account.
 
 ---
 

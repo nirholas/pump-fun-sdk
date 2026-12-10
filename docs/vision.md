@@ -29,7 +29,7 @@ For that to happen, agents need:
 
 ### Today
 
-pump-fun-sdk is the most complete open-source SDK for the Pumpfun protocol. It covers the entire token lifecycle: creation → bonding curve trading → graduation → AMM trading → fee collection → fee distribution → volume incentives.
+pump-fun-sdk is a complete SDK for the Pumpfun protocol. It covers the entire token lifecycle: creation → bonding curve trading → graduation → AMM trading → fee collection → fee distribution → volume incentives.
 
 The MCP server exposes 67 tools — covering quoting, transaction building, fees, analytics, AMM operations, social fees, and wallet management — so AI agents like Claude can interact with the full Pump protocol via natural language. The vanity address generator lets agents (and humans) create memorable on-chain identities.
 
@@ -57,7 +57,7 @@ A self-sustaining ecosystem where:
 
 ## Principles
 
-1. **Open source forever** — MIT licensed, always
+1. **Public source, proprietary license**: the code is readable, and the terms are in [LICENSE](../LICENSE)
 2. **Official libraries only** — no third-party crypto, ever
 3. **Agent-first design** — if an agent can't use it, redesign it
 4. **Security is non-negotiable** — audit everything, zero trust by default

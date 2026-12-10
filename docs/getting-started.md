@@ -12,7 +12,7 @@ npm install @nirholas/pump-sdk @solana/web3.js @coral-xyz/anchor @solana/spl-tok
 
 `@solana/web3.js`, `@coral-xyz/anchor`, `@solana/spl-token`, and `bn.js` are dependencies of the SDK, so they come along automatically; installing them explicitly (as above) also lets your own code import `Connection`, `Keypair`, and `BN` directly. Any package manager works (`yarn add`, `pnpm add`, `bun add`).
 
-Requirements: Node.js 18 or later.
+Requirements: Node.js `^22.20.0` or `>=24.5.0`.
 
 ## 2. First SDK call: build an instruction offline
 

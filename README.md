@@ -1,13 +1,13 @@
 <p align="center">    
   <h1 align="center">Pump SDK</h1>  
   <p align="center">
-    TypeScript SDK for the Pump protocol on Solana — token creation, bonding curves, AMM pools, fee sharing, and volume rewards.
+    TypeScript SDK, CLI and MCP server for the Pump protocol on Solana: token creation, bonding curves, AMM pools, fee sharing, and volume rewards.
   </p>
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@nirholas/pump-sdk"><img src="https://img.shields.io/npm/v/@nirholas/pump-sdk.svg?style=flat-square&color=blue" alt="npm version" /></a>
-  <a href="https://github.com/nirholas/pump-fun-sdk/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@nirholas/pump-sdk.svg?style=flat-square" alt="license" /></a>
+  <a href="https://github.com/nirholas/pump-fun-sdk/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey?style=flat-square" alt="license: proprietary" /></a>
   <a href="https://www.npmjs.com/package/@nirholas/pump-sdk"><img src="https://img.shields.io/npm/dm/@nirholas/pump-sdk.svg?style=flat-square" alt="downloads" /></a>
   <img src="https://img.shields.io/badge/TypeScript-5.0+-blue?style=flat-square&logo=typescript" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Solana-1.98+-purple?style=flat-square&logo=solana" alt="Solana" />
@@ -16,9 +16,17 @@
 
 ## What is Pump SDK?
 
-Pump SDK is the community TypeScript SDK for the [Pump.fun](https://pump.fun) protocol on Solana. It provides **offline-first instruction builders** for every on-chain operation — token creation, bonding curve trading, AMM pool management, tiered fee configuration, creator fee sharing, volume-based token incentives, and social referral fees.
+Pump SDK is an unofficial, community-built TypeScript SDK for the [Pump.fun](https://pump.fun) protocol on Solana. It provides **offline-first instruction builders** for every on-chain operation: token creation, bonding curve trading, AMM pool management, tiered fee configuration, creator fee sharing, volume-based token incentives, and social referral fees. It also ships a `pump` command line tool and an MCP server (`pump-fun-mcp`) so scripts and AI agents can use the same code.
 
-The SDK never sends transactions itself. It returns `TransactionInstruction[]` that you compose into transactions with your preferred signing and sending strategy.
+```bash
+npm install @nirholas/pump-sdk
+```
+
+Requires Node.js `^22.20.0` or `>=24.5.0`. No API key or account is needed; reads only need a Solana RPC endpoint.
+
+The library never signs or sends a transaction. It returns `TransactionInstruction[]` that you compose into transactions with your own signing and sending strategy. The [`pump` CLI](#-the-pump-cli) does send, but it simulates first and asks you to confirm.
+
+For AI agents, run the MCP server with `npx -y pump-fun-mcp` (67 tools, 3 resources, 5 prompts). See [MCP server](#-mcp-server).
 
 **Docs: https://sdk.pumpk.it/** · [Getting started](docs/getting-started.md) · [Examples](docs/examples.md)
 
@@ -29,6 +37,7 @@ The SDK never sends transactions itself. It returns `TransactionInstruction[]` t
 
 - [Quick Start](#-quick-start)
 - [The `pump` CLI](#-the-pump-cli)
+- [MCP server](#-mcp-server)
 - [51 Runnable Examples](#-51-runnable-examples)
 - [Usage Examples](#-usage-examples)
   - [Create a Token](#create-a-token)
@@ -219,6 +228,26 @@ pump events <sig> --json | jq '.events[] | select(.type=="trade")'
 ```
 
 Full reference: **[docs/cli.md](docs/cli.md)**. Ten-minute walkthrough: **[tutorial 45](tutorials/45-cli-quickstart.md)**.
+
+---
+
+## 🤖 MCP server
+
+`pump-fun-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/) server built on this SDK, so Claude Desktop, Cursor, VS Code and other MCP clients can quote, build and inspect Pump transactions. It exposes 67 tools, 3 resources and 5 prompts over stdio. Its source is in [`mcp-server/`](mcp-server/) and its MCP Registry name is `io.github.nirholas/pump-fun-sdk`.
+
+```json
+{
+  "mcpServers": {
+    "pump-fun": {
+      "command": "npx",
+      "args": ["-y", "pump-fun-mcp"],
+      "env": { "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com" }
+    }
+  }
+}
+```
+
+Put that in `claude_desktop_config.json` (Claude Desktop) or your client's MCP configuration. Tool list, resources and prompts: [mcp-server/README.md](mcp-server/README.md).
 
 ---
 
@@ -586,6 +615,24 @@ The SDK defines typed errors for fee sharing validation:
 ---
 
 ## ❓ FAQ
+
+**Q: Is this the official pump.fun SDK?**
+No. It is an unofficial community SDK, written against the public on-chain programs. It is not made, endorsed or supported by pump.fun.
+
+**Q: Is it free? What is the license?**
+The package costs nothing to install and needs no account or API key. The code is not open source: it is proprietary, all rights reserved. Read [LICENSE](./LICENSE) and [NOTICE](./NOTICE) before you use it in a product. (Releases published to npm before the notice were published under Apache-2.0; the notice explains which apply.)
+
+**Q: Does it need an API key? What does it cost to run?**
+No key. The SDK itself has no usage fees. Reading chain state needs a Solana RPC endpoint. The public one works for experiments but is rate limited, so use your own for anything else. Trading costs only the on-chain protocol and network fees of the Pump programs.
+
+**Q: How does it relate to `@pump-fun/pump-swap-sdk`?**
+This package depends on `@pump-fun/pump-swap-sdk` for part of its AMM support and adds the bonding curve, fee sharing, incentives, CLI and MCP server around it.
+
+**Q: How do I use it from Claude Desktop, Cursor or another MCP client?**
+Add the `pump-fun-mcp` server shown in [MCP server](#-mcp-server). Client-specific configuration is in [mcp-server/README.md](mcp-server/README.md).
+
+**Q: Which Node.js version do I need?**
+`^22.20.0` or `>=24.5.0`, as set in the `engines` field of `package.json`.
 
 **Q: Do I need an RPC connection to use the SDK?**
 No. `PumpSdk` (and the `PUMP_SDK` singleton) builds instructions offline. Only use `OnlinePumpSdk` when you need to fetch on-chain state.

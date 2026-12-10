@@ -1,6 +1,6 @@
 # Pump SDK — Agent Development Guidelines
 
-> Official community PumpFun SDK for creating, buying, and selling tokens on the Solana blockchain. Bonding curve pricing, AMM migration, tiered fees, creator fee sharing, token incentives, and vanity address generation.
+> Unofficial community PumpFun SDK for creating, buying, and selling tokens on the Solana blockchain. Bonding curve pricing, AMM migration, tiered fees, creator fee sharing, token incentives, and vanity address generation.
 
 ## Project Overview
 
@@ -16,8 +16,8 @@ The repository also includes:
 - **x402 payment protocol** — HTTP 402 micropayments with Solana USDC
 - **Lair-TG** — unified Telegram bot platform for DeFi intelligence
 - **Shell scripts** — production Bash wrappers for solana-keygen
-- **Tutorials** — 19 hands-on guides covering the full SDK
-- **Documentation site** — PumpOS web desktop with 169 Pump-Store apps
+- **Tutorials**: 45 hands-on guides covering the full SDK
+- **Documentation site**: sdk.pumpk.it, a hash-routed static site built from `website/` by `scripts/build-site.mjs`
 
 ## Architecture
 
@@ -41,6 +41,22 @@ The repository also includes:
 | Agent skills | `skills/` | Markdown |
 | Agent prompts | `prompts/` | Markdown |
 | Audit & verification tools | `tools/` | Mixed |
+
+## Commands
+
+Run from the repository root (Node.js `^22.20.0` or `>=24.5.0`):
+
+```bash
+npm ci
+npm run build        # tsup, emits dist/
+npm test             # jest
+npm run typecheck    # tsc --noEmit --isolatedModules
+npm run lint         # eslint
+npm run check:docs   # compile the README and getting-started snippets against src/
+npm run build:site   # assemble dist-site/ for sdk.pumpk.it and run the SEO check
+```
+
+The MCP server has its own package: `cd mcp-server && npm install && npm test` (vitest).
 
 ## On-Chain Programs
 
@@ -74,7 +90,15 @@ The repository also includes:
 
 ## Agent Skill Files
 
-See `.github/skills/` for 28 detailed skill documents. Each skill has an `applyTo` frontmatter pattern — skills are only loaded when editing files matching their glob.\n\nKey skills: pump-sdk-core, bonding-curve, bonding-curve-math, token-lifecycle, fee-system, fee-sharing, token-incentives, solana-program-architecture, solana-wallet, rust-vanity-gen, rust-vanity-generator, typescript-vanity-generator, mcp-server, shell-scripting-cli, security-practices.\n\n## Performance Constraints\n\n| Component | Metric | Notes |\n|-----------|--------|-------|\n| SDK offline instructions | < 1ms | Pure functions, no async |\n| SDK online (RPC) | 50–500ms | Batch with `getMultipleAccountsInfo` |\n| Rust vanity | 100K+ keys/sec | Multi-threaded; use for production |\n| TS vanity | ~1K keys/sec | Educational only |\n| WebSocket relay | 10K conn, 50K msg/sec | Per vCPU |\n\n## MCP Server Status\n\nThe MCP server is **implemented** in `mcp-server/`. It provides 67 tools, 3 resource URIs (1 static, 2 templates), and 5 prompts via MCP v2024-11-05. See `mcp-server/README.md`.\n\n## Well-Known Files
+See `.github/skills/` for the detailed skill documents (41 at the time of writing). Each skill has an `applyTo` frontmatter pattern, so a skill is only loaded when you edit files matching its glob.
+
+Key skills: pump-sdk-core, bonding-curve, bonding-curve-math, token-lifecycle, fee-system, fee-sharing, token-incentives, solana-program-architecture, solana-wallet, rust-vanity-gen, rust-vanity-generator, typescript-vanity-generator, mcp-server, shell-scripting-cli, security-practices.
+
+## MCP Server Status
+
+The MCP server is **implemented** in `mcp-server/`. It provides 67 tools, 3 resource URIs (1 static, 2 templates), and 5 prompts via MCP v2024-11-05. See `mcp-server/README.md`.
+
+## Well-Known Files
 
 - `.well-known/ai-plugin.json` — AI plugin manifest
 - `.well-known/agent.json` — Agent capabilities and configuration
