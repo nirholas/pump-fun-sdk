@@ -43,7 +43,7 @@ ctrlc = "3.4"
 # Unix-specific functionality
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
-nix = { version = "0.30", features = ["user"] }
+nix = { version = "0.32", features = ["user"] }
 
 [dev-dependencies]
 # Benchmarking framework
