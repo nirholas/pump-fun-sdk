@@ -12,7 +12,7 @@ readme = "README.md"
 
 [dependencies]
 # Official Solana SDK - the ONLY source for key generation
-solana-sdk = "1.18"
+solana-sdk = "5.0"
 
 # CLI parsing with derive macros
 clap = { version = "4", features = ["derive", "env"] }
