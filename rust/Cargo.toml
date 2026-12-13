@@ -47,7 +47,7 @@ nix = { version = "0.30", features = ["user"] }
 
 [dev-dependencies]
 # Benchmarking framework
-criterion = { version = "0.5", features = ["html_reports"] }
+criterion = { version = "0.8", features = ["html_reports"] }
 
 # Temporary file handling for tests
 tempfile = "3"
